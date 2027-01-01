@@ -4,11 +4,39 @@ import { useEffect, useState } from "react";
 import { formatRupiah } from "@/lib/utils";
 import Link from "next/link";
 import { useParams } from "next/navigation";
+import { ArrowLeft } from "lucide-react";
 
 export default function QuotationDetailPage() {
   const { id } = useParams();
   const [quotation, setQuotation] = useState<any>(null);
   const [companyProfile, setCompanyProfile] = useState<any>(null);
+  const [updatingStatus, setUpdatingStatus] = useState(false);
+
+  const statusBadgeClass: Record<string, string> = {
+    DRAFT: "bg-slate-100 text-slate-700",
+    SENT: "bg-blue-100 text-blue-700",
+    ACCEPTED: "bg-emerald-100 text-emerald-700",
+    REJECTED: "bg-red-100 text-red-700",
+  };
+
+  const handleStatusChange = async (newStatus: string) => {
+    setUpdatingStatus(true);
+    try {
+      const res = await fetch(`/api/quotations/${id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: newStatus }),
+      });
+      if (res.ok) {
+        const updated = await res.json();
+        setQuotation((prev: any) => (prev ? { ...prev, status: updated.status } : prev));
+      } else {
+        alert("Gagal mengubah status penawaran.");
+      }
+    } finally {
+      setUpdatingStatus(false);
+    }
+  };
 
   useEffect(() => {
     fetch(`/api/quotations/${id}`)
@@ -45,11 +73,35 @@ export default function QuotationDetailPage() {
 
   return (
     <div className="p-6 max-w-4xl mx-auto print:p-0 print:max-w-none">
-      <div className="flex justify-between items-center mb-6 print:hidden">
-        <h1 className="text-2xl font-bold">Detail Penawaran</h1>
-        <div className="space-x-2">
+      <div className="flex flex-wrap justify-between items-center gap-3 mb-6 print:hidden">
+        <div className="flex items-center gap-3">
+          <Link
+            href="/quotations"
+            className="inline-flex items-center gap-1.5 px-3 py-2 text-sm text-slate-600 border rounded hover:bg-slate-50"
+          >
+            <ArrowLeft className="h-4 w-4" /> Kembali
+          </Link>
+          <h1 className="text-2xl font-bold">Detail Penawaran</h1>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <select
+            value={quotation.status}
+            disabled={updatingStatus}
+            onChange={(e) => handleStatusChange(e.target.value)}
+            className={`rounded-full px-3 py-2 text-xs font-semibold border outline-none cursor-pointer ${statusBadgeClass[quotation.status] || "bg-slate-100 text-slate-700"}`}
+          >
+            <option value="DRAFT">Draft</option>
+            <option value="SENT">Terkirim</option>
+            <option value="ACCEPTED">Diterima</option>
+            <option value="REJECTED">Ditolak</option>
+          </select>
           <button type="button" onClick={handlePrint} className="px-4 py-2 bg-gray-100 border rounded hover:bg-gray-200">Cetak PDF</button>
-          <button type="button" className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700">Buat Invoice</button>
+          <Link
+            href={`/invoices/new?quotationId=${quotation.id}`}
+            className="inline-block px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
+          >
+            Buat Invoice
+          </Link>
         </div>
       </div>
 

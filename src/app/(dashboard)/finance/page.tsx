@@ -147,7 +147,7 @@ export default function FinanceDashboardPage() {
                         <Cell key={`cell-${index}`} fill={entry.color} />
                       ))}
                     </Pie>
-                    <Tooltip formatter={(value: number) => formatRupiah(value)} />
+                    <Tooltip formatter={(value: number) => `${value} Invoice`} />
                     <Legend />
                   </PieChart>
                 </ResponsiveContainer>

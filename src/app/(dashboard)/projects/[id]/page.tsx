@@ -117,12 +117,26 @@ export default function ProjectDetailPage() {
       name: project.name || "",
       location: project.location || "",
       budget: project.budget || 0,
-      status: project.status || "Planned",
-      type: project.type || "Instalasi",
+      status: (project.status || "PLANNING").toUpperCase(),
+      type: (project.type || "CCTV").toUpperCase(),
       startDate: project.startDate ? new Date(project.startDate).toISOString().slice(0, 10) : "",
       endDate: project.endDate ? new Date(project.endDate).toISOString().slice(0, 10) : "",
     });
     setEditDialogOpen(true);
+  };
+
+  const handleScheduleStatusChange = async (scheduleId: string, newStatus: string) => {
+    try {
+      const res = await fetch(`/api/schedules/${scheduleId}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: newStatus }),
+      });
+      if (!res.ok) throw new Error("Gagal mengubah status jadwal");
+      await fetchProject();
+    } catch (error) {
+      alert(error instanceof Error ? error.message : "Gagal mengubah status jadwal");
+    }
   };
 
   const handleExpenseSubmit = async (event: React.FormEvent) => {
@@ -177,10 +191,56 @@ export default function ProjectDetailPage() {
 
   const totalExpenses = project.expenses?.reduce((acc: number, curr: any) => acc + curr.amount, 0) || 0;
   
-  // Minimal calculation placeholders
-  const totalInvoices = project.invoices?.reduce((acc: number, curr: any) => acc + curr.total, 0) || 0;
-  const totalPaid = project.invoices?.filter((i:any) => i.status === 'Paid').reduce((acc: number, curr: any) => acc + curr.total, 0) || 0;
+  const totalInvoices = project.invoices?.reduce((acc: number, curr: any) => acc + Number(curr.total || 0), 0) || 0;
+  const totalPaid = project.invoices?.reduce((acc: number, curr: any) => acc + Number(curr.paidAmount || 0), 0) || 0;
   const profit = totalPaid - totalExpenses;
+
+  const projectStatusLabels: Record<string, string> = {
+    PLANNING: "Perencanaan",
+    IN_PROGRESS: "Berjalan",
+    ON_HOLD: "Ditahan",
+    COMPLETED: "Selesai",
+    CANCELLED: "Dibatalkan",
+  };
+  const projectStatusColors: Record<string, string> = {
+    PLANNING: "bg-slate-100 text-slate-700 hover:bg-slate-100",
+    IN_PROGRESS: "bg-blue-100 text-blue-800 hover:bg-blue-100",
+    ON_HOLD: "bg-amber-100 text-amber-800 hover:bg-amber-100",
+    COMPLETED: "bg-emerald-100 text-emerald-800 hover:bg-emerald-100",
+    CANCELLED: "bg-red-100 text-red-800 hover:bg-red-100",
+  };
+  const quotationStatusLabels: Record<string, string> = {
+    DRAFT: "Draft",
+    SENT: "Terkirim",
+    ACCEPTED: "Diterima",
+    REJECTED: "Ditolak",
+  };
+  const quotationStatusColors: Record<string, string> = {
+    DRAFT: "bg-slate-100 text-slate-700",
+    SENT: "bg-blue-100 text-blue-700",
+    ACCEPTED: "bg-emerald-100 text-emerald-700",
+    REJECTED: "bg-red-100 text-red-700",
+  };
+  const invoiceStatusLabels: Record<string, string> = {
+    DRAFT: "Draft",
+    SENT: "Terkirim",
+    PARTIAL: "Sebagian",
+    PAID: "Lunas",
+    OVERDUE: "Jatuh Tempo",
+  };
+  const invoiceStatusColors: Record<string, string> = {
+    DRAFT: "bg-slate-100 text-slate-700",
+    SENT: "bg-blue-100 text-blue-700",
+    PARTIAL: "bg-amber-100 text-amber-700",
+    PAID: "bg-emerald-100 text-emerald-700",
+    OVERDUE: "bg-red-100 text-red-700",
+  };
+  const scheduleStatusColors: Record<string, string> = {
+    PENDING: "bg-slate-100 text-slate-700",
+    IN_PROGRESS: "bg-blue-100 text-blue-700",
+    COMPLETED: "bg-emerald-100 text-emerald-700",
+  };
+  const normalizedProjectStatus = (project.status || "").toUpperCase();
 
   return (
     <div className="space-y-6">
@@ -199,9 +259,11 @@ export default function ProjectDetailPage() {
             </p>
           </div>
         </div>
-                <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2">
           <Button variant="outline" size="sm" onClick={openEditDialog}>Edit Proyek</Button>
-          <Badge className="bg-blue-100 text-blue-800 hover:bg-blue-100 border-0">{project.status}</Badge>
+          <Badge className={`${projectStatusColors[normalizedProjectStatus] || "bg-slate-100 text-slate-700"} border-0`}>
+            {projectStatusLabels[normalizedProjectStatus] || project.status}
+          </Badge>
           <Badge className="bg-gray-100 text-gray-800 hover:bg-gray-100 border-0">{project.type}</Badge>
         </div>
       </div>
@@ -248,7 +310,14 @@ export default function ProjectDetailPage() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <Card>
               <CardHeader className="pb-2">
-                <CardTitle className="text-lg">Total Penawaran</CardTitle>
+                <div className="flex justify-between items-start">
+                  <CardTitle className="text-lg">Total Penawaran</CardTitle>
+                  <Link href={`/quotations/new?projectId=${project.id}`}>
+                    <Button size="sm" variant="outline" className="h-7 text-xs border-emerald-200 text-emerald-700 hover:bg-emerald-50">
+                      <Plus className="h-3 w-3 mr-1" /> Buat
+                    </Button>
+                  </Link>
+                </div>
               </CardHeader>
               <CardContent>
                 <div className="text-2xl font-bold">{project.quotations?.length || 0} Dokumen</div>
@@ -281,16 +350,116 @@ export default function ProjectDetailPage() {
           </div>
         </TabsContent>
 
-        <TabsContent value="dokumen" className="mt-6">
+        <TabsContent value="dokumen" className="mt-6 space-y-6">
           <Card>
             <CardHeader className="flex flex-row items-center justify-between">
               <div>
-                <CardTitle>Dokumen Proyek</CardTitle>
-                <CardDescription>Penawaran dan Invoice terkait proyek ini.</CardDescription>
+                <CardTitle>Surat Penawaran (SPH)</CardTitle>
+                <CardDescription>Daftar penawaran harga untuk proyek ini.</CardDescription>
               </div>
+              <Link href={`/quotations/new?projectId=${project.id}`}>
+                <Button size="sm" className="bg-emerald-600 hover:bg-emerald-700">
+                  <Plus className="h-4 w-4 mr-2" /> Buat Penawaran
+                </Button>
+              </Link>
             </CardHeader>
             <CardContent>
-              <p className="text-sm text-gray-500">Belum ada dokumen yang ditampilkan.</p>
+              {project.quotations && project.quotations.length > 0 ? (
+                <div className="overflow-x-auto">
+                  <table className="w-full text-sm text-left">
+                    <thead className="border-b bg-slate-50 text-xs uppercase text-slate-500">
+                      <tr>
+                        <th className="px-4 py-3">Nomor</th>
+                        <th className="px-4 py-3">Tanggal</th>
+                        <th className="px-4 py-3 text-right">Total</th>
+                        <th className="px-4 py-3">Status</th>
+                        <th className="px-4 py-3 text-right">Aksi</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y">
+                      {project.quotations.map((q: any) => (
+                        <tr key={q.id} className="hover:bg-slate-50">
+                          <td className="px-4 py-3 font-medium">{q.number}</td>
+                          <td className="px-4 py-3 text-slate-600">
+                            {format(new Date(q.createdAt), "dd MMM yyyy", { locale: id })}
+                          </td>
+                          <td className="px-4 py-3 text-right font-medium">{formatCurrency(q.total)}</td>
+                          <td className="px-4 py-3">
+                            <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${quotationStatusColors[q.status] || "bg-slate-100 text-slate-700"}`}>
+                              {quotationStatusLabels[q.status] || q.status}
+                            </span>
+                          </td>
+                          <td className="px-4 py-3 text-right">
+                            <Link href={`/quotations/${q.id}`}>
+                              <Button size="sm" variant="outline">Detail</Button>
+                            </Link>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              ) : (
+                <p className="text-sm text-gray-500">Belum ada surat penawaran untuk proyek ini.</p>
+              )}
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between">
+              <div>
+                <CardTitle>Invoice</CardTitle>
+                <CardDescription>Daftar tagihan dan status pembayaran proyek ini.</CardDescription>
+              </div>
+              <Link href={`/invoices/new?projectId=${project.id}`}>
+                <Button size="sm" className="bg-blue-600 hover:bg-blue-700">
+                  <Plus className="h-4 w-4 mr-2" /> Buat Invoice
+                </Button>
+              </Link>
+            </CardHeader>
+            <CardContent>
+              {project.invoices && project.invoices.length > 0 ? (
+                <div className="overflow-x-auto">
+                  <table className="w-full text-sm text-left">
+                    <thead className="border-b bg-slate-50 text-xs uppercase text-slate-500">
+                      <tr>
+                        <th className="px-4 py-3">Nomor</th>
+                        <th className="px-4 py-3">Jatuh Tempo</th>
+                        <th className="px-4 py-3 text-right">Total</th>
+                        <th className="px-4 py-3 text-right">Dibayar</th>
+                        <th className="px-4 py-3 text-right">Sisa</th>
+                        <th className="px-4 py-3">Status</th>
+                        <th className="px-4 py-3 text-right">Aksi</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y">
+                      {project.invoices.map((inv: any) => (
+                        <tr key={inv.id} className="hover:bg-slate-50">
+                          <td className="px-4 py-3 font-medium">{inv.number}</td>
+                          <td className="px-4 py-3 text-slate-600">
+                            {inv.dueDate ? format(new Date(inv.dueDate), "dd MMM yyyy", { locale: id }) : "-"}
+                          </td>
+                          <td className="px-4 py-3 text-right font-medium">{formatCurrency(inv.total)}</td>
+                          <td className="px-4 py-3 text-right text-emerald-600">{formatCurrency(inv.paidAmount || 0)}</td>
+                          <td className="px-4 py-3 text-right text-rose-600">{formatCurrency(Math.max(0, Number(inv.total || 0) - Number(inv.paidAmount || 0)))}</td>
+                          <td className="px-4 py-3">
+                            <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${invoiceStatusColors[inv.status] || "bg-slate-100 text-slate-700"}`}>
+                              {invoiceStatusLabels[inv.status] || inv.status}
+                            </span>
+                          </td>
+                          <td className="px-4 py-3 text-right">
+                            <Link href={`/invoices/${inv.id}`}>
+                              <Button size="sm" variant="outline">Detail</Button>
+                            </Link>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              ) : (
+                <p className="text-sm text-gray-500">Belum ada invoice untuk proyek ini.</p>
+              )}
             </CardContent>
           </Card>
         </TabsContent>
@@ -300,12 +469,54 @@ export default function ProjectDetailPage() {
             <CardHeader className="flex flex-row items-center justify-between">
               <div>
                 <CardTitle>Jadwal Pekerjaan</CardTitle>
-                <CardDescription>Daftar tugas dan jadwal.</CardDescription>
+                <CardDescription>Daftar tugas dan jadwal pengerjaan proyek.</CardDescription>
               </div>
-              <Button size="sm" className="bg-blue-600"><Plus className="h-4 w-4 mr-2" /> Tambah Jadwal</Button>
+              <Link href={`/schedules/new?projectId=${project.id}`}>
+                <Button size="sm" className="bg-blue-600 hover:bg-blue-700"><Plus className="h-4 w-4 mr-2" /> Tambah Jadwal</Button>
+              </Link>
             </CardHeader>
             <CardContent>
-               <p className="text-sm text-gray-500">Belum ada jadwal.</p>
+              {project.schedules && project.schedules.length > 0 ? (
+                <div className="overflow-x-auto">
+                  <table className="w-full text-sm text-left">
+                    <thead className="border-b bg-slate-50 text-xs uppercase text-slate-500">
+                      <tr>
+                        <th className="px-4 py-3">Nama Tugas</th>
+                        <th className="px-4 py-3">PIC</th>
+                        <th className="px-4 py-3">Mulai</th>
+                        <th className="px-4 py-3">Selesai</th>
+                        <th className="px-4 py-3">Status</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y">
+                      {project.schedules.map((s: any) => (
+                        <tr key={s.id} className="hover:bg-slate-50">
+                          <td className="px-4 py-3">
+                            <p className="font-medium text-slate-900">{s.name}</p>
+                            {s.notes && <p className="text-xs text-slate-500">{s.notes}</p>}
+                          </td>
+                          <td className="px-4 py-3 text-slate-600">{s.assignee?.name || "-"}</td>
+                          <td className="px-4 py-3 text-slate-600">{format(new Date(s.startDate), "dd MMM yyyy", { locale: id })}</td>
+                          <td className="px-4 py-3 text-slate-600">{format(new Date(s.endDate), "dd MMM yyyy", { locale: id })}</td>
+                          <td className="px-4 py-3">
+                            <select
+                              value={s.status}
+                              onChange={(e) => handleScheduleStatusChange(s.id, e.target.value)}
+                              className={`rounded-full px-2.5 py-1 text-xs font-semibold border-0 outline-none cursor-pointer ${scheduleStatusColors[s.status] || "bg-slate-100 text-slate-700"}`}
+                            >
+                              <option value="PENDING">Menunggu</option>
+                              <option value="IN_PROGRESS">Proses</option>
+                              <option value="COMPLETED">Selesai</option>
+                            </select>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              ) : (
+                <p className="text-sm text-gray-500">Belum ada jadwal untuk proyek ini.</p>
+              )}
             </CardContent>
           </Card>
         </TabsContent>
@@ -485,6 +696,160 @@ export default function ProjectDetailPage() {
           )}
         </TabsContent>
       </Tabs>
+
+      <Dialog open={editDialogOpen} onOpenChange={setEditDialogOpen}>
+        <DialogContent className="sm:max-w-xl">
+          <DialogHeader>
+            <DialogTitle>Edit Proyek</DialogTitle>
+          </DialogHeader>
+          <form onSubmit={handleEditSubmit} className="space-y-4">
+            <div className="space-y-1.5">
+              <Label htmlFor="edit-name">Nama Proyek</Label>
+              <Input
+                id="edit-name"
+                required
+                value={editForm.name || ""}
+                onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-1.5">
+                <Label htmlFor="edit-status">Status</Label>
+                <select
+                  id="edit-status"
+                  value={editForm.status || "PLANNING"}
+                  onChange={(e) => setEditForm({ ...editForm, status: e.target.value })}
+                  className="w-full rounded-md border border-slate-200 px-3 py-2 text-sm"
+                >
+                  <option value="PLANNING">Perencanaan</option>
+                  <option value="IN_PROGRESS">Berjalan</option>
+                  <option value="ON_HOLD">Ditahan</option>
+                  <option value="COMPLETED">Selesai</option>
+                  <option value="CANCELLED">Dibatalkan</option>
+                </select>
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="edit-type">Tipe Pekerjaan</Label>
+                <select
+                  id="edit-type"
+                  value={editForm.type || "CCTV"}
+                  onChange={(e) => setEditForm({ ...editForm, type: e.target.value })}
+                  className="w-full rounded-md border border-slate-200 px-3 py-2 text-sm"
+                >
+                  <option value="CCTV">CCTV</option>
+                  <option value="JARINGAN">Jaringan</option>
+                  <option value="LISTRIK">Listrik</option>
+                  <option value="LAINNYA">Lainnya</option>
+                </select>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-1.5">
+                <Label htmlFor="edit-location">Lokasi</Label>
+                <Input
+                  id="edit-location"
+                  value={editForm.location || ""}
+                  onChange={(e) => setEditForm({ ...editForm, location: e.target.value })}
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="edit-budget">Anggaran (Rp)</Label>
+                <Input
+                  id="edit-budget"
+                  type="number"
+                  min={0}
+                  value={editForm.budget ?? 0}
+                  onChange={(e) => setEditForm({ ...editForm, budget: Number(e.target.value) })}
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-1.5">
+                <Label htmlFor="edit-startDate">Tanggal Mulai</Label>
+                <Input
+                  id="edit-startDate"
+                  type="date"
+                  value={editForm.startDate || ""}
+                  onChange={(e) => setEditForm({ ...editForm, startDate: e.target.value })}
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="edit-endDate">Target Selesai</Label>
+                <Input
+                  id="edit-endDate"
+                  type="date"
+                  value={editForm.endDate || ""}
+                  onChange={(e) => setEditForm({ ...editForm, endDate: e.target.value })}
+                />
+              </div>
+            </div>
+
+            <div className="flex justify-end gap-2 pt-2">
+              <Button type="button" variant="outline" onClick={() => setEditDialogOpen(false)}>Batal</Button>
+              <Button type="submit" className="bg-blue-600 hover:bg-blue-700" disabled={savingEdit}>
+                {savingEdit ? "Menyimpan..." : "Simpan Perubahan"}
+              </Button>
+            </div>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={progressDialogOpen} onOpenChange={setProgressDialogOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Update Progress Proyek</DialogTitle>
+          </DialogHeader>
+          <form onSubmit={handleProgressSubmit} className="space-y-4">
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <Label htmlFor="progress-percentage">Persentase (%)</Label>
+                <span className="text-sm font-bold text-blue-600">{progressForm.percentage}%</span>
+              </div>
+              <input
+                type="range"
+                min={0}
+                max={100}
+                value={progressForm.percentage}
+                onChange={(e) => setProgressForm({ ...progressForm, percentage: Number(e.target.value) })}
+                className="w-full"
+              />
+              <Input
+                id="progress-percentage"
+                type="number"
+                min={0}
+                max={100}
+                required
+                value={progressForm.percentage}
+                onChange={(e) => setProgressForm({ ...progressForm, percentage: Number(e.target.value) })}
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="progress-note">Catatan Pengerjaan</Label>
+              <Textarea
+                id="progress-note"
+                rows={3}
+                placeholder="Contoh: Pemasangan titik kamera lantai 2 selesai"
+                value={progressForm.note}
+                onChange={(e) => setProgressForm({ ...progressForm, note: e.target.value })}
+              />
+            </div>
+
+            <div className="flex justify-end gap-2 pt-2">
+              <Button type="button" variant="outline" onClick={() => setProgressDialogOpen(false)}>Batal</Button>
+              <Button type="submit" className="bg-blue-600 hover:bg-blue-700" disabled={savingProgress}>
+                {savingProgress ? "Menyimpan..." : "Simpan Progress"}
+              </Button>
+            </div>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

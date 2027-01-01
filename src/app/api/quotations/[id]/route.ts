@@ -41,15 +41,39 @@ export async function PUT(
     if (!session) return new NextResponse("Unauthorized", { status: 401 });
 
     const body = await request.json();
-    
-    // Simplistic update for status and fields
-    const quotation = await prisma.quotation.update({
-      where: { id },
-      data: {
-        status: body.status,
-        notes: body.notes,
-        // Add more logic for items update if necessary
-      },
+
+    const quotation = await prisma.$transaction(async (tx) => {
+      const updateData: { status?: string; notes?: string } = {};
+      if (body.status !== undefined) updateData.status = body.status;
+      if (body.notes !== undefined) updateData.notes = body.notes;
+
+      const updated = await tx.quotation.update({
+        where: { id },
+        data: updateData,
+      });
+
+      if (body.status === "ACCEPTED") {
+        const project = await tx.project.findUnique({
+          where: { id: updated.projectId },
+        });
+        if (project) {
+          const projectUpdate: { status?: string; budget?: number } = {};
+          if ((project.status || "").toUpperCase() === "PLANNING") {
+            projectUpdate.status = "IN_PROGRESS";
+          }
+          if ((project.budget || 0) === 0 && updated.total > 0) {
+            projectUpdate.budget = updated.total;
+          }
+          if (Object.keys(projectUpdate).length > 0) {
+            await tx.project.update({
+              where: { id: project.id },
+              data: projectUpdate,
+            });
+          }
+        }
+      }
+
+      return updated;
     });
 
     return NextResponse.json(quotation);
@@ -68,6 +92,10 @@ export async function DELETE(
     if (!session) return new NextResponse("Unauthorized", { status: 401 });
 
     await prisma.$transaction(async (tx) => {
+      await tx.invoice.updateMany({
+        where: { quotationId: id },
+        data: { quotationId: null },
+      });
       await tx.quotationItem.deleteMany({ where: { quotationId: id } });
       await tx.quotation.delete({ where: { id } });
     });

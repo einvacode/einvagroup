@@ -1,7 +1,7 @@
 'use client'
 
-import { useState, useEffect } from 'react'
-import { useRouter } from 'next/navigation'
+import { useState, useEffect, Suspense } from 'react'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import * as z from 'zod'
@@ -28,8 +28,10 @@ const formSchema = z.object({
 type Project = { id: string; name: string }
 type User = { id: string; name: string }
 
-export default function NewSchedulePage() {
+function NewScheduleForm() {
   const router = useRouter()
+  const searchParams = useSearchParams()
+  const initialProjectId = searchParams.get('projectId') || ''
   const [loading, setLoading] = useState(false)
   const [projects, setProjects] = useState<Project[]>([])
   const [users, setUsers] = useState<User[]>([])
@@ -38,7 +40,7 @@ export default function NewSchedulePage() {
   const { register, handleSubmit, formState: { errors }, setValue, watch } = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      projectId: '',
+      projectId: initialProjectId,
       name: '',
       startDate: '',
       endDate: '',
@@ -53,12 +55,17 @@ export default function NewSchedulePage() {
       fetch('/api/projects').then(res => res.json()),
       fetch('/api/users').then(res => res.json())
     ]).then(([projectsData, usersData]) => {
-      if (Array.isArray(projectsData)) setProjects(projectsData)
+      if (Array.isArray(projectsData)) {
+        setProjects(projectsData)
+        if (initialProjectId) {
+          setValue('projectId', initialProjectId)
+        }
+      }
       if (Array.isArray(usersData)) setUsers(usersData)
     }).catch(err => {
       console.error("Failed to fetch initial data", err)
     })
-  }, [])
+  }, [initialProjectId, setValue])
 
   const onSubmit = async (data: z.infer<typeof formSchema>) => {
     setLoading(true)
@@ -108,7 +115,7 @@ export default function NewSchedulePage() {
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div className="space-y-2">
             <Label htmlFor="projectId">Proyek <span className="text-red-500">*</span></Label>
-            <Select onValueChange={(val) => setValue('projectId', val)}>
+            <Select value={watch('projectId')} onValueChange={(val) => setValue('projectId', val)}>
               <SelectTrigger id="projectId">
                 <SelectValue placeholder="Pilih Proyek" />
               </SelectTrigger>
@@ -172,5 +179,13 @@ export default function NewSchedulePage() {
         </form>
       </div>
     </div>
+  )
+}
+
+export default function NewSchedulePage() {
+  return (
+    <Suspense fallback={<div className="p-6">Memuat form...</div>}>
+      <NewScheduleForm />
+    </Suspense>
   )
 }

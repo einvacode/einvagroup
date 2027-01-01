@@ -3,20 +3,31 @@
 import { useEffect, useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 
+function getDefaultDueDate() {
+  const d = new Date();
+  d.setDate(d.getDate() + 14);
+  return d.toISOString().slice(0, 10);
+}
+
 function InvoiceForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const initialQuotationId = searchParams.get("quotationId") || "";
   
   const [projects, setProjects] = useState<any[]>([]);
   const [clients, setClients] = useState<any[]>([]);
+  const [projectQuotations, setProjectQuotations] = useState<any[]>([]);
   const [items, setItems] = useState([{ name: "", description: "", quantity: 1, unit: "Unit", unitPrice: 0 }]);
   const [discount, setDiscount] = useState(0);
   const [useTax, setUseTax] = useState(false);
   const [initialPayment, setInitialPayment] = useState(0);
-  const [dueDate, setDueDate] = useState("");
+  const [dueDate, setDueDate] = useState(getDefaultDueDate);
   
   const [projectId, setProjectId] = useState(searchParams.get("projectId") || "");
   const [clientId, setClientId] = useState("");
+  const [selectedQuotationId, setSelectedQuotationId] = useState(initialQuotationId);
+  const [linkedQuotationNumber, setLinkedQuotationNumber] = useState("");
+  const [loadingQuotation, setLoadingQuotation] = useState(false);
 
   useEffect(() => {
     const fetchOptions = async () => {
@@ -42,15 +53,64 @@ function InvoiceForm() {
   }, []);
 
   useEffect(() => {
-    if (!projectId) return;
+    if (!projectId) {
+      setProjectQuotations([]);
+      return;
+    }
     const selectedProject = projects.find((project) => project.id === projectId);
-    if (selectedProject?.clientId && selectedProject.clientId !== clientId) {
+    if (selectedProject?.clientId && !clientId) {
       setClientId(selectedProject.clientId);
     }
+
+    fetch(`/api/quotations?projectId=${projectId}`)
+      .then((res) => (res.ok ? res.json() : []))
+      .then((data) => setProjectQuotations(Array.isArray(data) ? data : []))
+      .catch(() => setProjectQuotations([]));
   }, [projectId, projects, clientId]);
 
+  const applyQuotation = async (qId: string) => {
+    setSelectedQuotationId(qId);
+    if (!qId) {
+      setLinkedQuotationNumber("");
+      return;
+    }
+    setLoadingQuotation(true);
+    try {
+      const res = await fetch(`/api/quotations/${qId}`);
+      if (!res.ok) return;
+      const q = await res.json();
+      if (q.projectId) setProjectId(q.projectId);
+      if (q.clientId) setClientId(q.clientId);
+      setLinkedQuotationNumber(q.number || "");
+      setDiscount(Number(q.discount || 0));
+      setUseTax(Number(q.tax || 0) > 0);
+      if (Array.isArray(q.items) && q.items.length > 0) {
+        setItems(
+          q.items.map((item: any) => ({
+            name: item.name || "",
+            description: item.description || "",
+            quantity: Number(item.qty ?? item.quantity ?? 1),
+            unit: item.unit || "Unit",
+            unitPrice: Number(item.unitPrice ?? 0),
+          }))
+        );
+      }
+    } catch (error) {
+      console.error("Failed to load quotation", error);
+    } finally {
+      setLoadingQuotation(false);
+    }
+  };
+
+  useEffect(() => {
+    if (initialQuotationId) {
+      applyQuotation(initialQuotationId);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialQuotationId]);
+
   const subtotal = items.reduce((acc, item) => acc + (item.quantity * item.unitPrice), 0);
-  const totalAfterDiscount = subtotal - discount;
+  const totalAfterDiscount = Math.max(0, subtotal - discount);
   const tax = useTax ? totalAfterDiscount * 0.11 : 0;
   const grandTotal = totalAfterDiscount + tax;
   const safeInitialPayment = Math.min(Math.max(initialPayment, 0), grandTotal);
@@ -80,6 +140,7 @@ function InvoiceForm() {
     const payload = {
       projectId,
       clientId,
+      quotationId: selectedQuotationId || undefined,
       items: items.map((item) => ({
         ...item,
         qty: Number(item.quantity || 0),
@@ -100,7 +161,8 @@ function InvoiceForm() {
     });
 
     if (res.ok) {
-      router.push("/invoices");
+      const created = await res.json();
+      router.push(`/invoices/${created.id}`);
     } else {
       const err = await res.json().catch(() => ({}));
       alert(err?.error || "Gagal menyimpan invoice");
@@ -110,16 +172,33 @@ function InvoiceForm() {
   return (
     <div className="p-6 max-w-5xl mx-auto">
       <h1 className="text-2xl font-bold mb-6">Buat Invoice Baru</h1>
+      {linkedQuotationNumber && (
+        <div className="mb-4 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-800">
+          Invoice ini ditautkan ke Surat Penawaran <strong>{linkedQuotationNumber}</strong>. Item, diskon, dan PPN telah diisi otomatis.
+        </div>
+      )}
+      {loadingQuotation && (
+        <div className="mb-4 rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-600">
+          Memuat data penawaran...
+        </div>
+      )}
       <form onSubmit={handleSubmit} className="space-y-6">
         
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           <div>
             <label className="block text-sm font-medium mb-1">Proyek</label>
             <select
               required
               className="w-full border p-2 rounded"
               value={projectId}
-              onChange={(e) => setProjectId(e.target.value)}
+              onChange={(e) => {
+                const nextProjectId = e.target.value;
+                setProjectId(nextProjectId);
+                const selectedProject = projects.find((p) => p.id === nextProjectId);
+                if (selectedProject?.clientId) setClientId(selectedProject.clientId);
+                setSelectedQuotationId("");
+                setLinkedQuotationNumber("");
+              }}
             >
               <option value="">Pilih Proyek</option>
               {projects.map((project) => (
@@ -138,6 +217,20 @@ function InvoiceForm() {
               <option value="">Pilih Klien</option>
               {clients.map((client) => (
                 <option key={client.id} value={client.id}>{client.name}</option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label className="block text-sm font-medium mb-1">Sumber Penawaran (Opsional)</label>
+            <select
+              className="w-full border p-2 rounded"
+              value={selectedQuotationId}
+              onChange={(e) => applyQuotation(e.target.value)}
+              disabled={!projectId && !selectedQuotationId}
+            >
+              <option value="">-- Tanpa Penawaran --</option>
+              {projectQuotations.map((q) => (
+                <option key={q.id} value={q.id}>{q.number} ({q.status})</option>
               ))}
             </select>
           </div>

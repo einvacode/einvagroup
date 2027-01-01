@@ -56,9 +56,17 @@ export async function POST(request: Request) {
     
     const data = result.data
 
-    // Use Prisma transaction to create progress update and update project progress
-    const [progressUpdate, project] = await prisma.$transaction([
-      prisma.progressUpdate.create({
+    // Use Prisma transaction to create progress update, update project progress, and auto-transition status
+    const progressUpdate = await prisma.$transaction(async (tx) => {
+      const current = await tx.project.findUnique({
+        where: { id: data.projectId },
+        select: { status: true },
+      });
+      if (!current) {
+        throw new Error("Proyek tidak ditemukan");
+      }
+
+      const created = await tx.progressUpdate.create({
         data: {
           projectId: data.projectId,
           userId: session.user.id,
@@ -66,12 +74,26 @@ export async function POST(request: Request) {
           note: data.note || null,
           photos: data.photos || "[]"
         }
-      }),
-      prisma.project.update({
+      });
+
+      const currentStatus = (current.status || "").toUpperCase();
+      let nextStatus = current.status;
+      if (data.percentage >= 100 && currentStatus !== "CANCELLED") {
+        nextStatus = "COMPLETED";
+      } else if (data.percentage > 0 && currentStatus === "PLANNING") {
+        nextStatus = "IN_PROGRESS";
+      }
+
+      await tx.project.update({
         where: { id: data.projectId },
-        data: { progress: data.percentage }
-      })
-    ])
+        data: {
+          progress: data.percentage,
+          status: nextStatus,
+        }
+      });
+
+      return created;
+    })
 
     return NextResponse.json(progressUpdate, { status: 201 })
   } catch (error) {

@@ -52,18 +52,26 @@ export default function ProjectsPage() {
   };
 
   const statusColors: Record<string, string> = {
-    Planning: "bg-slate-100 text-slate-700",
-    "In Progress": "bg-blue-100 text-blue-800",
-    "On Hold": "bg-amber-100 text-amber-800",
-    Completed: "bg-emerald-100 text-emerald-800",
-    Cancelled: "bg-red-100 text-red-800",
+    PLANNING: "bg-slate-100 text-slate-700",
+    IN_PROGRESS: "bg-blue-100 text-blue-800",
+    ON_HOLD: "bg-amber-100 text-amber-800",
+    COMPLETED: "bg-emerald-100 text-emerald-800",
+    CANCELLED: "bg-red-100 text-red-800",
+  };
+
+  const statusLabels: Record<string, string> = {
+    PLANNING: "Perencanaan",
+    IN_PROGRESS: "Berjalan",
+    ON_HOLD: "Ditahan",
+    COMPLETED: "Selesai",
+    CANCELLED: "Dibatalkan",
   };
 
   const typeColors: Record<string, string> = {
     CCTV: "bg-violet-100 text-violet-800",
-    Jaringan: "bg-indigo-100 text-indigo-800",
-    Listrik: "bg-orange-100 text-orange-800",
-    Lainnya: "bg-slate-100 text-slate-700",
+    JARINGAN: "bg-indigo-100 text-indigo-800",
+    LISTRIK: "bg-orange-100 text-orange-800",
+    LAINNYA: "bg-slate-100 text-slate-700",
   };
 
   return (
@@ -101,11 +109,11 @@ export default function ProjectsPage() {
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="Semua">Semua Status</SelectItem>
-                <SelectItem value="Planning">Planning</SelectItem>
-                <SelectItem value="In Progress">In Progress</SelectItem>
-                <SelectItem value="On Hold">On Hold</SelectItem>
-                <SelectItem value="Completed">Completed</SelectItem>
-                <SelectItem value="Cancelled">Cancelled</SelectItem>
+                <SelectItem value="PLANNING">Perencanaan</SelectItem>
+                <SelectItem value="IN_PROGRESS">Berjalan</SelectItem>
+                <SelectItem value="ON_HOLD">Ditahan</SelectItem>
+                <SelectItem value="COMPLETED">Selesai</SelectItem>
+                <SelectItem value="CANCELLED">Dibatalkan</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -118,9 +126,9 @@ export default function ProjectsPage() {
               <SelectContent>
                 <SelectItem value="Semua">Semua Tipe</SelectItem>
                 <SelectItem value="CCTV">CCTV</SelectItem>
-                <SelectItem value="Jaringan">Jaringan</SelectItem>
-                <SelectItem value="Listrik">Listrik</SelectItem>
-                <SelectItem value="Lainnya">Lainnya</SelectItem>
+                <SelectItem value="JARINGAN">Jaringan</SelectItem>
+                <SelectItem value="LISTRIK">Listrik</SelectItem>
+                <SelectItem value="LAINNYA">Lainnya</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -169,7 +177,7 @@ export default function ProjectsPage() {
                   </TableCell>
                   <TableCell className="px-6 py-4 text-slate-700">{project.client?.name || "-"}</TableCell>
                   <TableCell className="px-6 py-4">
-                    <Badge className={`${typeColors[project.type] || "bg-slate-100 text-slate-700"} border-0`}>
+                    <Badge className={`${typeColors[(project.type || "").toUpperCase()] || "bg-slate-100 text-slate-700"} border-0`}>
                       {project.type}
                     </Badge>
                   </TableCell>
@@ -180,9 +188,14 @@ export default function ProjectsPage() {
                     </div>
                   </TableCell>
                   <TableCell className="px-6 py-4">
-                    <Badge className={`${statusColors[project.status] || "bg-slate-100 text-slate-700"} border-0`}>
-                      {project.status}
-                    </Badge>
+                    {(() => {
+                      const statusKey = (project.status || "").toUpperCase().replace(/\s+/g, "_");
+                      return (
+                        <Badge className={`${statusColors[statusKey] || "bg-slate-100 text-slate-700"} border-0`}>
+                          {statusLabels[statusKey] || project.status}
+                        </Badge>
+                      );
+                    })()}
                   </TableCell>
                   <TableCell className="px-6 py-4 text-slate-700">
                     {project.startDate ? new Date(project.startDate).toLocaleDateString("id-ID") : "-"}

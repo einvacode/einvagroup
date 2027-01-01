@@ -16,11 +16,17 @@ export async function GET(
       where: { id },
       include: {
         client: true,
-        quotations: true,
-        invoices: true,
-        schedules: true,
-        progressUpdates: true,
-        expenses: true,
+        quotations: { orderBy: { createdAt: "desc" } },
+        invoices: { orderBy: { createdAt: "desc" } },
+        schedules: {
+          include: { assignee: { select: { id: true, name: true } } },
+          orderBy: { startDate: "asc" },
+        },
+        progressUpdates: {
+          include: { user: { select: { id: true, name: true } } },
+          orderBy: { createdAt: "desc" },
+        },
+        expenses: { orderBy: { date: "desc" } },
       },
     });
 
@@ -42,14 +48,21 @@ export async function PUT(
     if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
     const body = await req.json();
-    
-    // Parse dates if present
-    if (body.startDate) body.startDate = new Date(body.startDate);
-    if (body.endDate) body.endDate = new Date(body.endDate);
+
+    const updateData: any = {};
+    if (body.name !== undefined) updateData.name = body.name;
+    if (body.type !== undefined) updateData.type = body.type;
+    if (body.description !== undefined) updateData.description = body.description || null;
+    if (body.location !== undefined) updateData.location = body.location || null;
+    if (body.budget !== undefined) updateData.budget = Number(body.budget || 0);
+    if (body.status !== undefined) updateData.status = body.status;
+    if (body.progress !== undefined) updateData.progress = Number(body.progress || 0);
+    if (body.startDate !== undefined) updateData.startDate = body.startDate ? new Date(body.startDate) : null;
+    if (body.endDate !== undefined) updateData.endDate = body.endDate ? new Date(body.endDate) : null;
 
     const project = await prisma.project.update({
       where: { id },
-      data: body,
+      data: updateData,
     });
 
     return NextResponse.json(project);

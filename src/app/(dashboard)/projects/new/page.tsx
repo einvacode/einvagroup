@@ -238,9 +238,9 @@ export default function NewProjectPage() {
                       </FormControl>
                       <SelectContent>
                         <SelectItem value="CCTV">CCTV</SelectItem>
-                        <SelectItem value="Jaringan">Jaringan</SelectItem>
-                        <SelectItem value="Listrik">Listrik</SelectItem>
-                        <SelectItem value="Lainnya">Lainnya</SelectItem>
+                        <SelectItem value="JARINGAN">Jaringan</SelectItem>
+                        <SelectItem value="LISTRIK">Listrik</SelectItem>
+                        <SelectItem value="LAINNYA">Lainnya</SelectItem>
                       </SelectContent>
                     </Select>
                     <FormMessage />

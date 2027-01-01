@@ -26,8 +26,14 @@ export async function GET(req: Request) {
     const search = searchParams.get("search");
 
     const where: any = {};
-    if (status && status !== "Semua") where.status = status;
-    if (type && type !== "Semua") where.type = type;
+    if (status && status !== "Semua") {
+      const normalizedStatus = status.trim().toUpperCase().replace(/\s+/g, "_");
+      where.status = { in: [status, normalizedStatus] };
+    }
+    if (type && type !== "Semua") {
+      const titleType = type.charAt(0).toUpperCase() + type.slice(1).toLowerCase();
+      where.type = { in: [type, type.toUpperCase(), titleType] };
+    }
     if (search) where.name = { contains: search };
 
     const projects = await prisma.project.findMany({

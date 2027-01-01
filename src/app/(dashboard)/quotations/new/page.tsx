@@ -1,20 +1,28 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useEffect, useState, Suspense } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 
-export default function NewQuotationPage() {
+function getDefaultValidUntil() {
+  const d = new Date();
+  d.setDate(d.getDate() + 14);
+  return d.toISOString().slice(0, 10);
+}
+
+function QuotationForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [projects, setProjects] = useState<any[]>([]);
   const [clients, setClients] = useState<any[]>([]);
   const [items, setItems] = useState([{ name: "", description: "", quantity: 1, unit: "Unit", unitPrice: 0 }]);
   const [discount, setDiscount] = useState(0);
   const [useTax, setUseTax] = useState(false);
   const [subject, setSubject] = useState("Penawaran Pekerjaan");
+  const [validUntil, setValidUntil] = useState(getDefaultValidUntil);
   const [letterBody, setLetterBody] = useState(
     "Dengan hormat,\n\nBersama ini kami sampaikan penawaran untuk pelaksanaan pekerjaan yang telah dibahas sebelumnya. Kami berharap dapat melanjutkan kerja sama sesuai kebutuhan dan jadwal yang disepakati."
   );
-  const [projectId, setProjectId] = useState("");
+  const [projectId, setProjectId] = useState(searchParams.get("projectId") || "");
   const [clientId, setClientId] = useState("");
 
   useEffect(() => {
@@ -49,7 +57,7 @@ export default function NewQuotationPage() {
   }, [projectId, projects, clientId]);
 
   const subtotal = items.reduce((acc, item) => acc + (item.quantity * item.unitPrice), 0);
-  const totalAfterDiscount = subtotal - discount;
+  const totalAfterDiscount = Math.max(0, subtotal - discount);
   const tax = useTax ? totalAfterDiscount * 0.11 : 0;
   const grandTotal = totalAfterDiscount + tax;
 
@@ -79,6 +87,7 @@ export default function NewQuotationPage() {
       projectId,
       clientId,
       subject,
+      validUntil: validUntil ? new Date(validUntil).toISOString() : undefined,
       items: items.map((item) => ({
         ...item,
         qty: Number(item.quantity || 0),
@@ -96,7 +105,8 @@ export default function NewQuotationPage() {
     });
 
     if (res.ok) {
-      router.push("/quotations");
+      const created = await res.json();
+      router.push(`/quotations/${created.id}`);
     } else {
       const err = await res.json().catch(() => ({}));
       alert(err?.error || "Gagal menyimpan penawaran");
@@ -107,7 +117,7 @@ export default function NewQuotationPage() {
     <div className="p-6 max-w-5xl mx-auto">
       <h1 className="text-2xl font-bold mb-6">Buat Penawaran Baru</h1>
       <form onSubmit={handleSubmit} className="space-y-6">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div>
             <label className="block text-sm font-medium mb-1">Proyek</label>
             <select
@@ -135,6 +145,15 @@ export default function NewQuotationPage() {
                 <option key={client.id} value={client.id}>{client.name}</option>
               ))}
             </select>
+          </div>
+          <div>
+            <label className="block text-sm font-medium mb-1">Berlaku Hingga</label>
+            <input
+              type="date"
+              className="w-full border p-2 rounded"
+              value={validUntil}
+              onChange={(e) => setValidUntil(e.target.value)}
+            />
           </div>
         </div>
 
@@ -207,5 +226,13 @@ export default function NewQuotationPage() {
         </div>
       </form>
     </div>
+  );
+}
+
+export default function NewQuotationPage() {
+  return (
+    <Suspense fallback={<div className="p-6">Memuat form...</div>}>
+      <QuotationForm />
+    </Suspense>
   );
 }

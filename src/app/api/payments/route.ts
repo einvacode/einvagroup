@@ -76,6 +76,26 @@ export async function POST(request: Request) {
         }
       });
 
+      if (newStatus === "PAID") {
+        const project = await tx.project.findUnique({
+          where: { id: invoice.projectId },
+          include: { invoices: { select: { id: true, status: true } } },
+        });
+        if (
+          project &&
+          project.progress >= 100 &&
+          project.status !== "COMPLETED" &&
+          project.status !== "CANCELLED" &&
+          project.invoices.length > 0 &&
+          project.invoices.every((inv) => inv.status === "PAID")
+        ) {
+          await tx.project.update({
+            where: { id: project.id },
+            data: { status: "COMPLETED" },
+          });
+        }
+      }
+
       return payment;
     });
 

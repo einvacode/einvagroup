@@ -127,6 +127,7 @@ model Invoice {
   clientId    String
   quotationId String?
   subtotal    Float    @default(0)
+  discount    Float    @default(0)
   tax         Float    @default(0)
   total       Float    @default(0)
   paidAmount  Float    @default(0)

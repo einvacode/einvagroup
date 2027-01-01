@@ -74,19 +74,31 @@ export async function POST(request: Request) {
 
     // Auto-generate number: SPH-YYYY-NNN
     const year = new Date().getFullYear();
-    const count = await prisma.quotation.count({
+    const lastQuotation = await prisma.quotation.findFirst({
       where: {
         number: {
           startsWith: `SPH-${year}-`,
         }
-      }
+      },
+      orderBy: { number: "desc" },
+      select: { number: true },
     });
-    const number = `SPH-${year}-${String(count + 1).padStart(3, '0')}`;
+    const lastSeq = lastQuotation
+      ? parseInt(lastQuotation.number.split("-").pop() || "0", 10)
+      : 0;
+    const nextSeq = Number.isFinite(lastSeq) ? lastSeq + 1 : 1;
+    const number = `SPH-${year}-${String(nextSeq).padStart(3, '0')}`;
 
     const subtotal = normalizedItems.reduce((acc, item) => acc + (item.qty * item.unitPrice), 0);
-    const totalAfterDiscount = subtotal - body.discount;
+    const totalAfterDiscount = Math.max(0, subtotal - body.discount);
     const taxAmount = (totalAfterDiscount * body.tax) / 100;
     const total = totalAfterDiscount + taxAmount;
+
+    const rawNotes = (body.notes || "").trim();
+    const subject = (body.subject || "").trim();
+    const finalNotes = subject && !/^Perihal:/im.test(rawNotes)
+      ? (rawNotes ? `Perihal: ${subject}\n\n${rawNotes}` : `Perihal: ${subject}`)
+      : rawNotes;
 
     const quotation = await prisma.quotation.create({
       data: {
@@ -94,9 +106,10 @@ export async function POST(request: Request) {
         projectId: body.projectId,
         clientId: body.clientId,
         subtotal,
+        discount: body.discount,
         tax: body.tax,
         total,
-        notes: (body.notes || "").trim(),
+        notes: finalNotes,
         validUntil: body.validUntil ? new Date(body.validUntil) : null,
         status: "DRAFT",
         items: {

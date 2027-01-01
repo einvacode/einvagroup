@@ -32,20 +32,45 @@ export async function GET() {
     ]);
 
     // 2. Keuangan & Invoice
-    const [payments, invoices] = await Promise.all([
-      prisma.payment.findMany({
-        select: { amount: true, date: true },
-      }),
-      prisma.invoice.findMany({
-        select: {
-          total: true,
-          paidAmount: true,
-          status: true,
-        },
-      }),
-    ]);
+    const startOfToday = new Date();
+    startOfToday.setHours(0, 0, 0, 0);
+    await prisma.invoice.updateMany({
+      where: {
+        status: { in: ["SENT", "PARTIAL"] },
+        dueDate: { lt: startOfToday },
+      },
+      data: { status: "OVERDUE" },
+    });
 
-    const totalRevenue = payments.reduce((sum, p) => sum + (p.amount || 0), 0);
+    const invoices = await prisma.invoice.findMany({
+      select: {
+        total: true,
+        paidAmount: true,
+        status: true,
+        createdAt: true,
+        payments: {
+          select: { amount: true, date: true },
+        },
+      },
+    });
+
+    const revenueEntries: { amount: number; date: Date }[] = [];
+    let totalRevenue = 0;
+
+    invoices.forEach((inv) => {
+      const paymentsSum = inv.payments.reduce((s, p) => s + (p.amount || 0), 0);
+      const effectivePaid = Math.max(Number(inv.paidAmount || 0), paymentsSum);
+      totalRevenue += effectivePaid;
+
+      inv.payments.forEach((p) => {
+        revenueEntries.push({ amount: p.amount || 0, date: new Date(p.date) });
+      });
+
+      const legacyDiff = effectivePaid - paymentsSum;
+      if (legacyDiff > 0) {
+        revenueEntries.push({ amount: legacyDiff, date: new Date(inv.createdAt) });
+      }
+    });
 
     const unpaidInvoices = invoices.filter((i) => i.status !== "PAID");
     const totalUnpaidAmount = unpaidInvoices.reduce(
@@ -95,9 +120,9 @@ export async function GET() {
       const mYear = d.getFullYear();
       const mName = monthsNames[mIdx];
 
-      const sumForMonth = payments
+      const sumForMonth = revenueEntries
         .filter((p) => {
-          const pDate = new Date(p.date);
+          const pDate = p.date;
           return pDate.getMonth() === mIdx && pDate.getFullYear() === mYear;
         })
         .reduce((sum, p) => sum + (p.amount || 0), 0);

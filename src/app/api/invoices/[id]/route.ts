@@ -12,17 +12,38 @@ export async function GET(
     const session = await getServerSession(authOptions);
     if (!session) return new NextResponse("Unauthorized", { status: 401 });
 
-    const invoice = await prisma.invoice.findUnique({
+    let invoice = await prisma.invoice.findUnique({
       where: { id },
       include: {
         items: true,
         project: true,
         client: true,
-        payments: true,
+        quotation: { select: { id: true, number: true } },
+        payments: { orderBy: { date: "asc" } },
       },
     });
 
     if (!invoice) return new NextResponse("Not Found", { status: 404 });
+
+    const startOfToday = new Date();
+    startOfToday.setHours(0, 0, 0, 0);
+    if (
+      ["SENT", "PARTIAL"].includes(invoice.status) &&
+      invoice.dueDate &&
+      new Date(invoice.dueDate) < startOfToday
+    ) {
+      invoice = await prisma.invoice.update({
+        where: { id },
+        data: { status: "OVERDUE" },
+        include: {
+          items: true,
+          project: true,
+          client: true,
+          quotation: { select: { id: true, number: true } },
+          payments: { orderBy: { date: "asc" } },
+        },
+      });
+    }
 
     return NextResponse.json(invoice);
   } catch (error) {

@@ -10,13 +10,20 @@ export async function GET(request: Request) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 
+    const startOfToday = new Date()
+    startOfToday.setHours(0, 0, 0, 0)
+    await prisma.invoice.updateMany({
+      where: {
+        status: { in: ["SENT", "PARTIAL"] },
+        dueDate: { lt: startOfToday },
+      },
+      data: { status: "OVERDUE" },
+    })
+
     const invoices = await prisma.invoice.findMany({
       include: {
-        items: true,
+        project: true,
         payments: true,
-        quotation: {
-          include: { project: true }
-        }
       }
     })
 
@@ -34,11 +41,12 @@ export async function GET(request: Request) {
     const revenueByTypeMap = new Map<string, number>()
 
     invoices.forEach((inv) => {
-      const total = inv.items.reduce((sum, item) => sum + (item.qty * item.unitPrice), 0)
-      const paid = inv.payments.reduce((sum, pay) => sum + pay.amount, 0)
+      const total = Number(inv.total || 0)
+      const paymentsSum = inv.payments.reduce((sum, pay) => sum + pay.amount, 0)
+      const paid = Math.max(Number(inv.paidAmount || 0), paymentsSum)
 
       totalRevenue += paid
-      totalOutstanding += (total - paid)
+      totalOutstanding += Math.max(0, total - paid)
 
       inv.payments.forEach((payment) => {
         const payDate = new Date(payment.date)
@@ -49,11 +57,19 @@ export async function GET(request: Request) {
         }
       })
 
-      if (inv.quotation?.project?.type) {
-        const type = inv.quotation.project.type
-        const current = revenueByTypeMap.get(type) || 0
-        revenueByTypeMap.set(type, current + paid)
+      const legacyDiff = paid - paymentsSum
+      if (legacyDiff > 0) {
+        const createdDate = new Date(inv.createdAt)
+        if (createdDate.getFullYear() === currentYear) {
+          const monthName = months[createdDate.getMonth()]
+          const mData = monthlyDataMap.get(monthName)
+          if (mData) mData.income += legacyDiff
+        }
       }
+
+      const type = (inv.project?.type || "LAINNYA").toUpperCase()
+      const current = revenueByTypeMap.get(type) || 0
+      revenueByTypeMap.set(type, current + paid)
     })
 
     const expenses = await prisma.expense.findMany()
@@ -78,24 +94,22 @@ export async function GET(request: Request) {
 
     const statusCounts: Record<string, number> = {}
     invoices.forEach((inv) => {
-      statusCounts[inv.status] = (statusCounts[inv.status] || 0) + 1
+      const key = (inv.status || "").toUpperCase()
+      statusCounts[key] = (statusCounts[key] || 0) + 1
     })
 
     const invoiceStatus = [
       { name: 'Lunas', value: statusCounts['PAID'] || 0, color: '#16a34a' },
       { name: 'Dibayar Sebagian', value: statusCounts['PARTIAL'] || 0, color: '#d97706' },
-      { name: 'Belum Dibayar', value: statusCounts['UNPAID'] || 0, color: '#9ca3af' },
+      { name: 'Terkirim', value: statusCounts['SENT'] || 0, color: '#2563eb' },
+      { name: 'Draft', value: statusCounts['DRAFT'] || 0, color: '#9ca3af' },
       { name: 'Jatuh Tempo', value: statusCounts['OVERDUE'] || 0, color: '#dc2626' }
     ].filter((s) => s.value > 0)
 
     const projects = await prisma.project.findMany({
       include: {
-        quotations: {
-          include: {
-            invoices: {
-              include: { items: true, payments: true }
-            }
-          }
+        invoices: {
+          include: { payments: true }
         },
         expenses: true,
       }
@@ -104,15 +118,14 @@ export async function GET(request: Request) {
     const projectFinances = projects.map((p) => {
       let contractValue = 0
       let paid = 0
-      let expense = p.expenses.reduce((sum, e) => sum + e.amount, 0)
+      const expense = p.expenses.reduce((sum, e) => sum + e.amount, 0)
 
-      p.quotations.forEach((q) => {
-        q.invoices.forEach((inv) => {
-          const invTotal = inv.items.reduce((sum, item) => sum + (item.qty * item.unitPrice), 0)
-          const invPaid = inv.payments.reduce((sum, pay) => sum + pay.amount, 0)
-          contractValue += invTotal
-          paid += invPaid
-        })
+      p.invoices.forEach((inv) => {
+        const invTotal = Number(inv.total || 0)
+        const paymentsSum = inv.payments.reduce((sum, pay) => sum + pay.amount, 0)
+        const invPaid = Math.max(Number(inv.paidAmount || 0), paymentsSum)
+        contractValue += invTotal
+        paid += invPaid
       })
 
       return {
@@ -122,7 +135,7 @@ export async function GET(request: Request) {
         status: p.status,
         contractValue,
         paid,
-        remaining: contractValue - paid,
+        remaining: Math.max(0, contractValue - paid),
         expense,
         profit: paid - expense
       }
