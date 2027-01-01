@@ -190,21 +190,11 @@ const strengths = [
 export default async function LandingPage() {
   // Ambil profil perusahaan dari database
   let companyFromDb = null;
-  let clients: Array<{ id: string; name: string; company: string | null }> = [];
 
   try {
     companyFromDb = await prisma.companyProfile.findFirst();
   } catch (error) {
     console.error('Gagal memuat profil perusahaan dari database:', error);
-  }
-
-  try {
-    clients = await prisma.client.findMany({
-      select: { id: true, name: true, company: true },
-      take: 6,
-    });
-  } catch (error) {
-    console.error('Gagal memuat daftar klien dari database:', error);
   }
 
   const company = companyFromDb || {
@@ -752,31 +742,7 @@ export default async function LandingPage() {
         </section>
 
         {/* ========================================================================= */}
-        {/* 7. KLIEN & REKANAN KAMI                                                   */}
-        {/* ========================================================================= */}
-        {clients.length > 0 && (
-          <section className="bg-white py-16 border-b border-slate-200">
-            <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 text-center">
-              <p className="text-xs font-bold uppercase tracking-[0.2em] text-slate-500">
-                Kepercayaan Klien & Rekanan Kerja Sama
-              </p>
-              <div className="mt-8 flex flex-wrap items-center justify-center gap-4 sm:gap-6">
-                {clients.map((c) => (
-                  <div
-                    key={c.id}
-                    className="flex items-center gap-2.5 rounded-2xl border border-slate-200 bg-slate-50/80 px-5 py-3 shadow-2xs"
-                  >
-                    <Building2 className="h-4 w-4 text-blue-600" />
-                    <span className="text-sm font-bold text-slate-800">{c.name}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </section>
-        )}
-
-        {/* ========================================================================= */}
-        {/* 8. DETAIL KONTAK & KANTOR RESMI                                           */}
+        {/* 7. DETAIL KONTAK & KANTOR RESMI                                           */}
         {/* ========================================================================= */}
         <section id="kontak" className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
           <div className="rounded-3xl bg-gradient-to-br from-blue-900 via-slate-900 to-slate-950 p-8 text-white shadow-2xl sm:p-14 border border-blue-800/40">
@@ -884,8 +850,13 @@ export default async function LandingPage() {
             {/* Kolom 1: Profil Singkat */}
             <div className="space-y-3.5">
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-white font-black text-base">
-                  {company.name?.[0]?.toUpperCase() || 'E'}
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-transparent shadow-none">
+                  <CompanyLogo
+                    src={companyLogo}
+                    name={company.name || 'Sistem'}
+                    className="h-full w-full object-contain"
+                    fallbackClassName="h-full w-full text-base rounded-xl"
+                  />
                 </div>
                 <div>
                   <h3 className="text-base font-bold text-white">{company.name}</h3>

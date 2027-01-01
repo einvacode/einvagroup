@@ -11,11 +11,15 @@ export default withAuth(
       authorized: ({ token, req }) => {
         const { pathname } = req.nextUrl
         
-        // Allow public routes
+        // Allow public routes and uploaded assets
         if (
           pathname === "/" ||
           pathname.startsWith("/api/auth") ||
-          pathname === "/login"
+          pathname === "/login" ||
+          pathname.startsWith("/uploads/") ||
+          pathname.startsWith("/api/uploads/") ||
+          pathname === "/icon" ||
+          pathname.startsWith("/icon")
         ) {
           return true
         }
@@ -31,5 +35,7 @@ export default withAuth(
 )
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
+  matcher: [
+    "/((?!_next/static|_next/image|favicon.ico|icon|uploads/|api/uploads/|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
+  ],
 }
