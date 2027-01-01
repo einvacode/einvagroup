@@ -470,36 +470,32 @@ export default function CompanySettingsPage() {
   };
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto pb-12">
-      {/* Header Banner */}
-      <div className="rounded-3xl border border-slate-200 bg-gradient-to-r from-slate-950 via-slate-900 to-blue-950 p-6 text-white shadow-xl flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-        <div>
-          <div className="inline-flex items-center gap-2 rounded-full border border-blue-400/30 bg-blue-500/10 px-3 py-1 text-xs font-semibold text-blue-200 mb-2">
-            <Building2 className="h-3.5 w-3.5" />
-            <span>Pengaturan Pusat</span>
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-black tracking-tight">Manajemen Informasi Perusahaan</h1>
-          <p className="text-sm text-slate-300 mt-1">
-            Kelola profil bisnis, surat resmi (SPH & Invoice), serta semua informasi portofolio di Web Portal.
+    <div className="space-y-4 pb-8">
+      {/* Header */}
+      <div className="rounded-xl border border-slate-200 bg-white px-5 py-3.5 shadow-2xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div className="min-w-0">
+          <h1 className="text-lg font-bold tracking-tight text-slate-900">Manajemen Informasi Perusahaan</h1>
+          <p className="text-xs text-slate-500 mt-0.5">
+            Kelola profil bisnis, surat resmi (SPH & Invoice), serta informasi portofolio di Web Portal.
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2 shrink-0">
           <a
             href="/"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-800/80 px-4 py-2.5 text-xs font-bold text-slate-200 transition hover:bg-slate-800 hover:text-white"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
           >
-            <ExternalLink className="h-4 w-4 text-blue-400" />
+            <ExternalLink className="h-3.5 w-3.5 text-blue-600" />
             <span>Lihat Web Portal</span>
           </a>
           <button
             onClick={() => saveProfile()}
             disabled={saving}
-            className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-xs font-bold text-white shadow-md transition hover:bg-blue-500 disabled:opacity-60"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3.5 py-2 text-xs font-semibold text-white shadow-2xs transition hover:bg-blue-700 disabled:opacity-60"
           >
-            <Save className="h-4 w-4" />
+            <Save className="h-3.5 w-3.5" />
             <span>{saving ? "Menyimpan..." : "Simpan Perubahan"}</span>
           </button>
         </div>
@@ -508,44 +504,44 @@ export default function CompanySettingsPage() {
       {/* Pesan Notifikasi Sukses / Gagal */}
       {statusMessage && (
         <div
-          className={`flex items-center gap-3 rounded-2xl p-4 text-sm font-semibold border ${
+          className={`flex items-center gap-2.5 rounded-xl px-4 py-3 text-xs font-semibold border ${
             statusMessage.type === "success"
               ? "bg-emerald-50 text-emerald-800 border-emerald-200"
               : "bg-rose-50 text-rose-800 border-rose-200"
           }`}
         >
           {statusMessage.type === "success" ? (
-            <CheckCircle2 className="h-5 w-5 text-emerald-600 shrink-0" />
+            <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
           ) : (
-            <Sparkles className="h-5 w-5 text-rose-600 shrink-0" />
+            <Sparkles className="h-4 w-4 text-rose-600 shrink-0" />
           )}
           <span>{statusMessage.text}</span>
         </div>
       )}
 
       {/* TAB NAVIGATION */}
-      <div className="flex border-b border-slate-200 gap-2">
+      <div className="flex border-b border-slate-200 gap-1">
         <button
           onClick={() => setActiveTab("profile")}
-          className={`flex items-center gap-2 px-5 py-3 text-sm font-bold border-b-2 transition -mb-px ${
+          className={`flex items-center gap-2 px-4 py-2 text-xs font-semibold border-b-2 transition -mb-px ${
             activeTab === "profile"
-              ? "border-blue-600 text-blue-600 bg-white rounded-t-xl"
+              ? "border-blue-600 text-blue-600 bg-white rounded-t-lg"
               : "border-transparent text-slate-500 hover:text-slate-800"
           }`}
         >
-          <Building2 className="h-4 w-4" />
+          <Building2 className="h-3.5 w-3.5" />
           <span>Profil & Dokumen Resmi</span>
         </button>
 
         <button
           onClick={() => setActiveTab("portal")}
-          className={`flex items-center gap-2 px-5 py-3 text-sm font-bold border-b-2 transition -mb-px ${
+          className={`flex items-center gap-2 px-4 py-2 text-xs font-semibold border-b-2 transition -mb-px ${
             activeTab === "portal"
-              ? "border-blue-600 text-blue-600 bg-white rounded-t-xl"
+              ? "border-blue-600 text-blue-600 bg-white rounded-t-lg"
               : "border-transparent text-slate-500 hover:text-slate-800"
           }`}
         >
-          <Globe className="h-4 w-4" />
+          <Globe className="h-3.5 w-3.5" />
           <span>Web Portal & Portofolio Karya</span>
         </button>
       </div>

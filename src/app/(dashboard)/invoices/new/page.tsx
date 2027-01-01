@@ -170,21 +170,21 @@ function InvoiceForm() {
   };
 
   return (
-    <div className="p-6 max-w-5xl mx-auto">
-      <h1 className="text-2xl font-bold mb-6">Buat Invoice Baru</h1>
+    <div className="p-1 sm:p-2 max-w-5xl mx-auto">
+      <h1 className="text-lg font-bold text-slate-900 mb-4">Buat Invoice Baru</h1>
       {linkedQuotationNumber && (
-        <div className="mb-4 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-800">
+        <div className="mb-3 rounded-lg border border-blue-200 bg-blue-50 px-3.5 py-2.5 text-xs text-blue-800">
           Invoice ini ditautkan ke Surat Penawaran <strong>{linkedQuotationNumber}</strong>. Item, diskon, dan PPN telah diisi otomatis.
         </div>
       )}
       {loadingQuotation && (
-        <div className="mb-4 rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-600">
+        <div className="mb-3 rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-600">
           Memuat data penawaran...
         </div>
       )}
-      <form onSubmit={handleSubmit} className="space-y-6">
+      <form onSubmit={handleSubmit} className="space-y-4 text-[13px]">
         
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
           <div>
             <label className="block text-sm font-medium mb-1">Proyek</label>
             <select

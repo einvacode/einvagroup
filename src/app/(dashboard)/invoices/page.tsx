@@ -61,26 +61,24 @@ export default function InvoicesPage() {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="rounded-3xl border border-slate-200 bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 p-6 text-white shadow-xl shadow-orange-500/20">
-        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-          <div>
-            <p className="text-xs uppercase tracking-[0.22em] text-orange-100">Billing</p>
-            <h1 className="mt-2 text-3xl font-bold tracking-tight">Invoice</h1>
-          </div>
-          <Link href="/invoices/new" className="inline-flex items-center rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-orange-600 hover:bg-orange-50 shadow">
-            + Buat Invoice
-          </Link>
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-5 py-3.5 shadow-2xs">
+        <div>
+          <h1 className="text-lg font-bold tracking-tight text-slate-900">Invoice</h1>
+          <p className="text-xs text-slate-500">Daftar tagihan, status pembayaran, dan jatuh tempo.</p>
         </div>
+        <Link href="/invoices/new" className="inline-flex items-center rounded-lg bg-blue-600 px-3.5 py-1.5 text-[13px] font-semibold text-white hover:bg-blue-700 shadow-2xs">
+          + Buat Invoice
+        </Link>
       </div>
 
-      <div className="card-surface rounded-2xl p-4 shadow-sm">
+      <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 shadow-2xs">
         <select
-          className="rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none focus:border-blue-500"
+          className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-[13px] text-slate-700 outline-none focus:border-blue-500"
           value={filter}
           onChange={(e) => setFilter(e.target.value)}
         >
-          <option value="Semua">Semua</option>
+          <option value="Semua">Semua Status</option>
           <option value="Draft">Draft</option>
           <option value="Sent">Terkirim</option>
           <option value="Partial">Dibayar Sebagian</option>
@@ -89,60 +87,60 @@ export default function InvoicesPage() {
         </select>
       </div>
 
-      <div className="card-surface overflow-hidden rounded-2xl shadow-sm">
-        <div className="overflow-x-auto">
-          <table className="w-full border-collapse text-left">
-            <thead className="bg-slate-50 text-xs uppercase tracking-[0.14em] text-slate-500">
+      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xs">
+        <div tabIndex={0} role="region" aria-label="Daftar Invoice" className="overflow-x-auto overscroll-x-contain">
+          <table className="w-full border-collapse text-left text-[13px]">
+            <thead className="sticky top-0 z-10 bg-slate-50 text-[11px] font-semibold uppercase tracking-wider text-slate-500 border-b border-slate-200">
               <tr>
-                <th className="px-6 py-4">Nomor</th>
-                <th className="px-6 py-4">Proyek</th>
-                <th className="px-6 py-4">Klien</th>
-                <th className="px-6 py-4 text-right">Total</th>
-                <th className="px-6 py-4 text-right">Dibayar</th>
-                <th className="px-6 py-4 text-right">Sisa</th>
-                <th className="px-6 py-4">Status</th>
-                <th className="px-6 py-4">Jatuh Tempo</th>
-                <th className="px-6 py-4 text-right">Aksi</th>
+                <th className="px-3 py-2.5 whitespace-nowrap">Nomor</th>
+                <th className="px-3 py-2.5 whitespace-nowrap">Proyek</th>
+                <th className="px-3 py-2.5 whitespace-nowrap">Klien</th>
+                <th className="px-3 py-2.5 text-right whitespace-nowrap">Total</th>
+                <th className="px-3 py-2.5 text-right whitespace-nowrap">Dibayar</th>
+                <th className="px-3 py-2.5 text-right whitespace-nowrap">Sisa</th>
+                <th className="px-3 py-2.5 whitespace-nowrap">Status</th>
+                <th className="px-3 py-2.5 whitespace-nowrap">Jatuh Tempo</th>
+                <th className="px-3 py-2.5 text-right whitespace-nowrap">Aksi</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-200">
+            <tbody className="divide-y divide-slate-100">
               {loading ? (
-                <tr><td colSpan={9} className="px-6 py-12 text-center text-slate-500">Memuat data...</td></tr>
+                <tr><td colSpan={9} className="px-4 py-10 text-center text-xs text-slate-500">Memuat data...</td></tr>
               ) : filteredInvoices.length === 0 ? (
-                <tr><td colSpan={9} className="px-6 py-12 text-center text-slate-500">Tidak ada data invoice.</td></tr>
+                <tr><td colSpan={9} className="px-4 py-10 text-center text-xs text-slate-500">Tidak ada data invoice.</td></tr>
               ) : (
                 filteredInvoices.map((inv) => (
                   <tr key={inv.id} className="hover:bg-slate-50/70">
-                    <td className="px-6 py-4 font-semibold text-slate-900">{inv.number}</td>
-                    <td className="px-6 py-4 text-slate-700">{inv.project?.name || '-'}</td>
-                    <td className="px-6 py-4 text-slate-700">{inv.client?.name || '-'}</td>
-                    <td className="px-6 py-4 text-right font-medium text-slate-900">{formatRupiah(inv.total)}</td>
-                    <td className="px-6 py-4 text-right text-emerald-600">{formatRupiah(inv.paidAmount || 0)}</td>
-                    <td className="px-6 py-4 text-right text-rose-600">{formatRupiah(inv.total - (inv.paidAmount || 0))}</td>
-                    <td className="px-6 py-4">
+                    <td className="px-3 py-2.5 font-semibold text-slate-900 whitespace-nowrap tabular-nums">{inv.number}</td>
+                    <td className="px-3 py-2.5 text-slate-700 max-w-[160px] truncate" title={inv.project?.name || '-'}>{inv.project?.name || '-'}</td>
+                    <td className="px-3 py-2.5 text-slate-700 max-w-[160px] truncate" title={inv.client?.name || '-'}>{inv.client?.name || '-'}</td>
+                    <td className="px-3 py-2.5 text-right font-medium text-slate-900 tabular-nums whitespace-nowrap">{formatRupiah(inv.total)}</td>
+                    <td className="px-3 py-2.5 text-right text-emerald-600 tabular-nums whitespace-nowrap">{formatRupiah(inv.paidAmount || 0)}</td>
+                    <td className="px-3 py-2.5 text-right text-rose-600 tabular-nums whitespace-nowrap">{formatRupiah(inv.total - (inv.paidAmount || 0))}</td>
+                    <td className="px-3 py-2.5 whitespace-nowrap">
                       <select
                         value={inv.status}
                         onChange={(e) => handleStatusChange(inv.id, e.target.value)}
-                        className={`rounded-full px-2 py-1 text-xs font-semibold border-0 outline-none cursor-pointer ${statusBadgeClass[inv.status] || 'bg-slate-100 text-slate-700'}`}
+                        className={`rounded-full px-2 py-0.5 text-[11px] font-semibold border-0 outline-none cursor-pointer ${statusBadgeClass[inv.status] || 'bg-slate-100 text-slate-700'}`}
                       >
                         {statusOptions.map(s => (
                           <option key={s} value={s}>{statusLabel[s] || s}</option>
                         ))}
                       </select>
                     </td>
-                    <td className="px-6 py-4 text-slate-700">{new Date(inv.dueDate).toLocaleDateString('id-ID')}</td>
-                    <td className="px-6 py-4">
+                    <td className="px-3 py-2.5 text-xs text-slate-600 whitespace-nowrap">{new Date(inv.dueDate).toLocaleDateString('id-ID')}</td>
+                    <td className="px-3 py-2.5 whitespace-nowrap">
                       <div className="flex items-center justify-end gap-1">
                         <Link href={`/invoices/${inv.id}`}>
-                          <button className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50">
-                            <Eye className="h-3.5 w-3.5" /> Detail
+                          <button className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50">
+                            <Eye className="h-3 w-3" /> Detail
                           </button>
                         </Link>
                         <button
                           onClick={() => handleDelete(inv.id, inv.number)}
-                          className="inline-flex items-center gap-1 rounded-md border border-red-200 bg-red-50 px-2 py-1.5 text-xs font-medium text-red-600 hover:bg-red-100"
+                          className="inline-flex items-center gap-1 rounded-md border border-red-200 bg-red-50 px-2 py-1 text-xs font-medium text-red-600 hover:bg-red-100"
                         >
-                          <Trash2 className="h-3.5 w-3.5" /> Hapus
+                          <Trash2 className="h-3 w-3" /> Hapus
                         </button>
                       </div>
                     </td>

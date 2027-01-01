@@ -90,7 +90,7 @@ export default function SchedulesPage() {
     const weekDays = ['Ming', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab']
 
     for (let i = 0; i < firstDay; i++) {
-      days.push(<div key={`empty-${i}`} className="h-32 border-b border-r bg-slate-50/50 p-2"></div>)
+      days.push(<div key={`empty-${i}`} className="h-24 border-b border-r bg-slate-50/50 p-1.5"></div>)
     }
 
     const today = new Date()
@@ -100,7 +100,7 @@ export default function SchedulesPage() {
       const isToday = today.getDate() === day && today.getMonth() === month && today.getFullYear() === year
 
       days.push(
-        <div key={day} className={`h-32 border-b border-r p-2 overflow-y-auto ${isToday ? 'bg-blue-50/30' : ''}`}>
+        <div key={day} className={`h-24 border-b border-r p-1.5 overflow-y-auto ${isToday ? 'bg-blue-50/30' : ''}`}>
           <div className="flex justify-between items-center mb-1">
             <span className={`text-sm font-medium ${isToday ? 'bg-blue-600 text-white rounded-full w-6 h-6 flex items-center justify-center' : 'text-slate-700'}`}>
               {day}
@@ -178,42 +178,42 @@ export default function SchedulesPage() {
     const filtered = selectedProjectId === 'all' ? schedules : schedules.filter(s => s.projectId === selectedProjectId)
     return (
       <div className="bg-white rounded-xl border shadow-sm mt-4 overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm text-left">
-            <thead className="text-[11px] text-slate-500 uppercase tracking-wider bg-slate-50 border-b font-bold">
+        <div tabIndex={0} role="region" aria-label="Daftar Jadwal" className="overflow-x-auto overscroll-x-contain">
+          <table className="w-full text-[13px] text-left">
+            <thead className="sticky top-0 z-10 text-[11px] text-slate-500 uppercase tracking-wider bg-slate-50 border-b font-semibold">
               <tr>
-                <th className="px-6 py-4">Nama Tugas</th>
-                <th className="px-6 py-4">Proyek</th>
-                <th className="px-6 py-4">PIC</th>
-                <th className="px-6 py-4">Mulai</th>
-                <th className="px-6 py-4">Selesai</th>
-                <th className="px-6 py-4">Status</th>
-                <th className="px-6 py-4 text-right">Aksi</th>
+                <th className="px-3 py-2.5 whitespace-nowrap">Nama Tugas</th>
+                <th className="px-3 py-2.5 whitespace-nowrap">Proyek</th>
+                <th className="px-3 py-2.5 whitespace-nowrap">PIC</th>
+                <th className="px-3 py-2.5 whitespace-nowrap">Mulai</th>
+                <th className="px-3 py-2.5 whitespace-nowrap">Selesai</th>
+                <th className="px-3 py-2.5 whitespace-nowrap">Status</th>
+                <th className="px-3 py-2.5 text-right whitespace-nowrap">Aksi</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
               {filtered.map((schedule) => (
                 <tr key={schedule.id} className="hover:bg-slate-50/80">
-                  <td className="px-6 py-4 font-semibold text-slate-900">{schedule.name}</td>
-                  <td className="px-6 py-4 text-slate-600">{schedule.project.name}</td>
-                  <td className="px-6 py-4 text-slate-600">{schedule.assignee?.name || '-'}</td>
-                  <td className="px-6 py-4 text-slate-600">{formatDate(schedule.startDate)}</td>
-                  <td className="px-6 py-4 text-slate-600">{formatDate(schedule.endDate)}</td>
-                  <td className="px-6 py-4">
+                  <td className="px-3 py-2.5 font-semibold text-slate-900 max-w-[200px] truncate" title={schedule.name}>{schedule.name}</td>
+                  <td className="px-3 py-2.5 text-slate-600 max-w-[180px] truncate" title={schedule.project.name}>{schedule.project.name}</td>
+                  <td className="px-3 py-2.5 text-slate-600 whitespace-nowrap">{schedule.assignee?.name || '-'}</td>
+                  <td className="px-3 py-2.5 text-xs text-slate-600 whitespace-nowrap">{formatDate(schedule.startDate)}</td>
+                  <td className="px-3 py-2.5 text-xs text-slate-600 whitespace-nowrap">{formatDate(schedule.endDate)}</td>
+                  <td className="px-3 py-2.5 whitespace-nowrap">
                     <select
                       value={schedule.status}
                       onChange={(e) => handleStatusUpdate(schedule.id, e.target.value)}
-                      className={`rounded-full px-2.5 py-1 text-[11px] font-bold text-white border-0 outline-none cursor-pointer ${statusColors[schedule.status] || 'bg-slate-500'}`}
+                      className={`rounded-full px-2 py-0.5 text-[11px] font-semibold text-white border-0 outline-none cursor-pointer ${statusColors[schedule.status] || 'bg-slate-500'}`}
                     >
                       <option value="PENDING" className="text-slate-900 bg-white">Menunggu</option>
                       <option value="IN_PROGRESS" className="text-slate-900 bg-white">Proses</option>
                       <option value="COMPLETED" className="text-slate-900 bg-white">Selesai</option>
                     </select>
                   </td>
-                  <td className="px-6 py-4 text-right">
+                  <td className="px-3 py-2.5 text-right whitespace-nowrap">
                     <button
                       onClick={() => handleDeleteSchedule(schedule.id)}
-                      className="inline-flex items-center gap-1 rounded-md border border-red-200 bg-red-50 px-2 py-1.5 text-[11px] font-medium text-red-600 hover:bg-red-100"
+                      className="inline-flex items-center gap-1 rounded-md border border-red-200 bg-red-50 px-2 py-1 text-xs font-medium text-red-600 hover:bg-red-100"
                     >
                       Hapus
                     </button>
@@ -222,7 +222,7 @@ export default function SchedulesPage() {
               ))}
               {filtered.length === 0 && (
                 <tr>
-                  <td colSpan={7} className="px-6 py-12 text-center text-slate-500">
+                  <td colSpan={7} className="px-4 py-10 text-center text-xs text-slate-500">
                     Tidak ada jadwal untuk proyek ini.
                   </td>
                 </tr>
@@ -392,54 +392,54 @@ export default function SchedulesPage() {
         }
       `}} />
 
-      <div className="rounded-3xl border border-slate-200 bg-gradient-to-r from-violet-600 via-indigo-600 to-blue-600 p-6 text-white shadow-xl shadow-violet-500/20 no-print">
-        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+      <div className="rounded-xl border border-slate-200 bg-white px-5 py-3.5 shadow-2xs no-print">
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div>
-            <p className="text-xs uppercase tracking-[0.22em] text-violet-100">Scheduling</p>
-            <h1 className="mt-2 text-3xl font-bold tracking-tight">Jadwal Proyek</h1>
+            <h1 className="text-lg font-bold tracking-tight text-slate-900">Jadwal Proyek</h1>
+            <p className="text-xs text-slate-500">Pantau timeline pekerjaan dalam Gantt, Kalender, atau Daftar.</p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2">
             <select
-              className="bg-white/10 border border-white/20 text-white text-sm rounded-xl px-3 py-2 outline-none appearance-none cursor-pointer backdrop-blur-sm"
+              className="bg-white border border-slate-200 text-slate-700 text-xs rounded-lg px-2.5 py-1.5 outline-none cursor-pointer"
               value={selectedProjectId}
               onChange={(e) => setSelectedProjectId(e.target.value)}
             >
-              <option value="all" className="text-slate-900">Semua Proyek</option>
+              <option value="all">Semua Proyek</option>
               {projects.map(p => (
-                <option key={p.id} value={p.id} className="text-slate-900">{p.name}</option>
+                <option key={p.id} value={p.id}>{p.name}</option>
               ))}
             </select>
 
-            <div className="flex rounded-xl bg-white/10 p-1 backdrop-blur-sm">
+            <div className="flex rounded-lg bg-slate-100 p-0.5 border border-slate-200">
               <button
                 onClick={() => setView('gantt')}
-                className={`rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${view === 'gantt' ? 'bg-white text-violet-700' : 'text-violet-100 hover:text-white'}`}
+                className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${view === 'gantt' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-600 hover:text-slate-900'}`}
               >
-                <span className="flex items-center gap-2"><BarChartHorizontal className="h-4 w-4" /> Gantt</span>
+                <span className="flex items-center gap-1.5"><BarChartHorizontal className="h-3.5 w-3.5" /> Gantt</span>
               </button>
               <button
                 onClick={() => setView('calendar')}
-                className={`rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${view === 'calendar' ? 'bg-white text-violet-700' : 'text-violet-100 hover:text-white'}`}
+                className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${view === 'calendar' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-600 hover:text-slate-900'}`}
               >
-                <span className="flex items-center gap-2"><CalendarIcon className="h-4 w-4" /> Kalender</span>
+                <span className="flex items-center gap-1.5"><CalendarIcon className="h-3.5 w-3.5" /> Kalender</span>
               </button>
               <button
                 onClick={() => setView('list')}
-                className={`rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${view === 'list' ? 'bg-white text-violet-700' : 'text-violet-100 hover:text-white'}`}
+                className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${view === 'list' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-600 hover:text-slate-900'}`}
               >
-                <span className="flex items-center gap-2"><List className="h-4 w-4" /> Daftar</span>
+                <span className="flex items-center gap-1.5"><List className="h-3.5 w-3.5" /> Daftar</span>
               </button>
             </div>
 
             {view === 'gantt' && (
-              <Button onClick={handlePrint} className="bg-emerald-500 text-white hover:bg-emerald-600 shadow-md">
-                <Printer className="mr-2 h-4 w-4" /> Cetak Gantt
+              <Button size="sm" onClick={handlePrint} variant="outline" className="border-emerald-200 text-emerald-700 hover:bg-emerald-50">
+                <Printer className="mr-1.5 h-3.5 w-3.5" /> Cetak Gantt
               </Button>
             )}
 
-            <Button onClick={() => router.push('/schedules/new')} className="bg-white text-violet-700 hover:bg-violet-50 shadow-md">
-              <Plus className="mr-2 h-4 w-4" />
+            <Button size="sm" onClick={() => router.push('/schedules/new')} className="bg-blue-600 text-white hover:bg-blue-700">
+              <Plus className="mr-1.5 h-3.5 w-3.5" />
               Jadwal Baru
             </Button>
           </div>

@@ -129,20 +129,20 @@ export default function NewProjectPage() {
   };
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6">
-      <div className="flex items-center gap-4">
+    <div className="max-w-4xl mx-auto space-y-4">
+      <div className="flex items-center gap-3">
         <Link href="/projects">
           <Button variant="ghost" size="icon">
-            <ChevronLeft className="h-5 w-5" />
+            <ChevronLeft className="h-4 w-4" />
           </Button>
         </Link>
-        <h1 className="text-3xl font-bold text-gray-900">Buat Proyek Baru</h1>
+        <h1 className="text-lg font-bold text-slate-900">Buat Proyek Baru</h1>
       </div>
 
-      <div className="bg-white p-6 rounded-lg shadow-sm border">
+      <div className="bg-white p-5 rounded-xl shadow-2xs border border-slate-200">
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <FormField
                 control={form.control}
                 name="name"

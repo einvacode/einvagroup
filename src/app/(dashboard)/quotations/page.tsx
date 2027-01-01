@@ -60,22 +60,20 @@ export default function QuotationsPage() {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="rounded-3xl border border-slate-200 bg-gradient-to-r from-teal-600 via-emerald-600 to-green-600 p-6 text-white shadow-xl shadow-emerald-500/20">
-        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-          <div>
-            <p className="text-xs uppercase tracking-[0.22em] text-emerald-100">Sales</p>
-            <h1 className="mt-2 text-3xl font-bold tracking-tight">Surat Penawaran</h1>
-          </div>
-          <Link href="/quotations/new" className="inline-flex items-center rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-emerald-700 hover:bg-emerald-50 shadow">
-            + Buat Penawaran
-          </Link>
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-5 py-3.5 shadow-2xs">
+        <div>
+          <h1 className="text-lg font-bold tracking-tight text-slate-900">Surat Penawaran</h1>
+          <p className="text-xs text-slate-500">Daftar SPH proyek yang diajukan ke klien.</p>
         </div>
+        <Link href="/quotations/new" className="inline-flex items-center rounded-lg bg-emerald-600 px-3.5 py-1.5 text-[13px] font-semibold text-white hover:bg-emerald-700 shadow-2xs">
+          + Buat Penawaran
+        </Link>
       </div>
 
-      <div className="card-surface rounded-2xl p-4 shadow-sm">
+      <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 shadow-2xs">
         <select
-          className="rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none focus:border-blue-500"
+          className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-[13px] text-slate-700 outline-none focus:border-blue-500"
           value={filter}
           onChange={(e) => setFilter(e.target.value)}
         >
@@ -87,56 +85,56 @@ export default function QuotationsPage() {
         </select>
       </div>
 
-      <div className="card-surface overflow-hidden rounded-2xl shadow-sm">
-        <div className="overflow-x-auto">
-          <table className="w-full border-collapse text-left">
-            <thead className="bg-slate-50 text-xs uppercase tracking-[0.14em] text-slate-500">
+      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xs">
+        <div tabIndex={0} role="region" aria-label="Daftar Penawaran" className="overflow-x-auto overscroll-x-contain">
+          <table className="w-full border-collapse text-left text-[13px]">
+            <thead className="sticky top-0 z-10 bg-slate-50 text-[11px] font-semibold uppercase tracking-wider text-slate-500 border-b border-slate-200">
               <tr>
-                <th className="px-6 py-4">Nomor</th>
-                <th className="px-6 py-4">Proyek</th>
-                <th className="px-6 py-4">Klien</th>
-                <th className="px-6 py-4 text-right">Total</th>
-                <th className="px-6 py-4">Status</th>
-                <th className="px-6 py-4">Tanggal</th>
-                <th className="px-6 py-4 text-right">Aksi</th>
+                <th className="px-3 py-2.5 whitespace-nowrap">Nomor</th>
+                <th className="px-3 py-2.5 whitespace-nowrap">Proyek</th>
+                <th className="px-3 py-2.5 whitespace-nowrap">Klien</th>
+                <th className="px-3 py-2.5 text-right whitespace-nowrap">Total</th>
+                <th className="px-3 py-2.5 whitespace-nowrap">Status</th>
+                <th className="px-3 py-2.5 whitespace-nowrap">Tanggal</th>
+                <th className="px-3 py-2.5 text-right whitespace-nowrap">Aksi</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-200">
+            <tbody className="divide-y divide-slate-100">
               {loading ? (
-                <tr><td colSpan={7} className="px-6 py-12 text-center text-slate-500">Memuat data...</td></tr>
+                <tr><td colSpan={7} className="px-4 py-10 text-center text-xs text-slate-500">Memuat data...</td></tr>
               ) : filteredQuotations.length === 0 ? (
-                <tr><td colSpan={7} className="px-6 py-12 text-center text-slate-500">Tidak ada data penawaran.</td></tr>
+                <tr><td colSpan={7} className="px-4 py-10 text-center text-xs text-slate-500">Tidak ada data penawaran.</td></tr>
               ) : (
                 filteredQuotations.map((q) => (
                   <tr key={q.id} className="hover:bg-slate-50/70">
-                    <td className="px-6 py-4 font-semibold text-slate-900">{q.number}</td>
-                    <td className="px-6 py-4 text-slate-700">{q.project?.name || '-'}</td>
-                    <td className="px-6 py-4 text-slate-700">{q.client?.name || '-'}</td>
-                    <td className="px-6 py-4 text-right font-medium text-slate-900">{formatRupiah(q.total)}</td>
-                    <td className="px-6 py-4">
+                    <td className="px-3 py-2.5 font-semibold text-slate-900 whitespace-nowrap tabular-nums">{q.number}</td>
+                    <td className="px-3 py-2.5 text-slate-700 max-w-[200px] truncate" title={q.project?.name || '-'}>{q.project?.name || '-'}</td>
+                    <td className="px-3 py-2.5 text-slate-700 max-w-[200px] truncate" title={q.client?.name || '-'}>{q.client?.name || '-'}</td>
+                    <td className="px-3 py-2.5 text-right font-medium text-slate-900 tabular-nums whitespace-nowrap">{formatRupiah(q.total)}</td>
+                    <td className="px-3 py-2.5 whitespace-nowrap">
                       <select
                         value={q.status}
                         onChange={(e) => handleStatusChange(q.id, e.target.value)}
-                        className={`rounded-full px-2 py-1 text-xs font-semibold border-0 outline-none cursor-pointer ${statusBadgeClass[q.status] || 'bg-slate-100 text-slate-700'}`}
+                        className={`rounded-full px-2 py-0.5 text-[11px] font-semibold border-0 outline-none cursor-pointer ${statusBadgeClass[q.status] || 'bg-slate-100 text-slate-700'}`}
                       >
                         {statusOptions.map(s => (
                           <option key={s} value={s}>{statusLabel[s] || s}</option>
                         ))}
                       </select>
                     </td>
-                    <td className="px-6 py-4 text-slate-700">{new Date(q.createdAt).toLocaleDateString('id-ID')}</td>
-                    <td className="px-6 py-4">
+                    <td className="px-3 py-2.5 text-xs text-slate-600 whitespace-nowrap">{new Date(q.createdAt).toLocaleDateString('id-ID')}</td>
+                    <td className="px-3 py-2.5 whitespace-nowrap">
                       <div className="flex items-center justify-end gap-1">
                         <Link href={`/quotations/${q.id}`}>
-                          <button className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50">
-                            <Eye className="h-3.5 w-3.5" /> Detail
+                          <button className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50">
+                            <Eye className="h-3 w-3" /> Detail
                           </button>
                         </Link>
                         <button
                           onClick={() => handleDelete(q.id, q.number)}
-                          className="inline-flex items-center gap-1 rounded-md border border-red-200 bg-red-50 px-2 py-1.5 text-xs font-medium text-red-600 hover:bg-red-100"
+                          className="inline-flex items-center gap-1 rounded-md border border-red-200 bg-red-50 px-2 py-1 text-xs font-medium text-red-600 hover:bg-red-100"
                         >
-                          <Trash2 className="h-3.5 w-3.5" /> Hapus
+                          <Trash2 className="h-3 w-3" /> Hapus
                         </button>
                       </div>
                     </td>

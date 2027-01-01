@@ -243,153 +243,153 @@ export default function ProjectDetailPage() {
   const normalizedProjectStatus = (project.status || "").toUpperCase();
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-        <div className="flex items-center gap-4">
+    <div className="space-y-4">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 rounded-xl border border-slate-200 bg-white px-5 py-3.5 shadow-2xs">
+        <div className="flex items-center gap-3 min-w-0">
           <Link href="/projects">
-            <Button variant="ghost" size="icon">
-              <ChevronLeft className="h-5 w-5" />
+            <Button variant="ghost" size="icon" className="shrink-0">
+              <ChevronLeft className="h-4 w-4" />
             </Button>
           </Link>
-          <div>
-            <h1 className="text-3xl font-bold text-gray-900">{project.name}</h1>
-            <p className="text-gray-500 text-sm mt-1 flex items-center gap-2">
-              <Building2 className="h-4 w-4" /> {project.client?.name}
-              {project.location && <><span className="mx-1">•</span><MapPin className="h-4 w-4" /> {project.location}</>}
+          <div className="min-w-0">
+            <h1 className="truncate text-lg sm:text-xl font-bold text-slate-900">{project.name}</h1>
+            <p className="text-slate-500 text-xs mt-0.5 flex flex-wrap items-center gap-1.5">
+              <span className="inline-flex items-center gap-1"><Building2 className="h-3.5 w-3.5" /> {project.client?.name}</span>
+              {project.location && <><span className="mx-0.5">•</span><span className="inline-flex items-center gap-1"><MapPin className="h-3.5 w-3.5" /> {project.location}</span></>}
             </p>
           </div>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
           <Button variant="outline" size="sm" onClick={openEditDialog}>Edit Proyek</Button>
-          <Badge className={`${projectStatusColors[normalizedProjectStatus] || "bg-slate-100 text-slate-700"} border-0`}>
+          <Badge className={`${projectStatusColors[normalizedProjectStatus] || "bg-slate-100 text-slate-700"} border-0 text-[11px]`}>
             {projectStatusLabels[normalizedProjectStatus] || project.status}
           </Badge>
-          <Badge className="bg-gray-100 text-gray-800 hover:bg-gray-100 border-0">{project.type}</Badge>
+          <Badge className="bg-gray-100 text-gray-800 hover:bg-gray-100 border-0 text-[11px]">{project.type}</Badge>
         </div>
       </div>
 
       <Tabs defaultValue="overview" className="w-full">
-        <TabsList className="grid grid-cols-5 bg-white border shadow-sm">
-          <TabsTrigger value="overview">Overview</TabsTrigger>
-          <TabsTrigger value="dokumen">Dokumen</TabsTrigger>
-          <TabsTrigger value="jadwal">Jadwal</TabsTrigger>
-          <TabsTrigger value="progress">Progress</TabsTrigger>
-          <TabsTrigger value="keuangan">Keuangan</TabsTrigger>
+        <TabsList className="grid grid-cols-5 bg-white border shadow-2xs h-9 p-0.5">
+          <TabsTrigger value="overview" className="text-xs">Overview</TabsTrigger>
+          <TabsTrigger value="dokumen" className="text-xs">Dokumen</TabsTrigger>
+          <TabsTrigger value="jadwal" className="text-xs">Jadwal</TabsTrigger>
+          <TabsTrigger value="progress" className="text-xs">Progress</TabsTrigger>
+          <TabsTrigger value="keuangan" className="text-xs">Keuangan</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="overview" className="space-y-6 mt-6">
-          <Card>
+        <TabsContent value="overview" className="space-y-4 mt-4">
+          <Card className="rounded-xl shadow-2xs">
             <CardHeader>
-              <CardTitle>Status Proyek</CardTitle>
+              <CardTitle className="text-sm font-semibold">Status Proyek</CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="space-y-4">
+              <div className="space-y-3">
                 <div className="flex justify-between items-end">
-                  <span className="text-sm font-medium text-gray-700">Progress Keseluruhan</span>
-                  <span className="text-2xl font-bold text-blue-600">{project.progress}%</span>
+                  <span className="text-xs font-medium text-slate-600">Progress Keseluruhan</span>
+                  <span className="text-xl font-bold tabular-nums text-blue-600">{project.progress}%</span>
                 </div>
-                <Progress value={project.progress} className="h-4" />
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 pt-4 text-sm">
+                <Progress value={project.progress} className="h-2.5" />
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-3 pt-2 text-xs">
                   <div>
-                    <span className="text-gray-500 flex items-center gap-1"><Calendar className="h-4 w-4"/> Mulai</span>
-                    <p className="font-medium mt-1">{project.startDate ? format(new Date(project.startDate), 'dd MMMM yyyy', { locale: id }) : "-"}</p>
+                    <span className="text-slate-500 flex items-center gap-1"><Calendar className="h-3.5 w-3.5"/> Mulai</span>
+                    <p className="font-semibold text-slate-900 mt-0.5">{project.startDate ? format(new Date(project.startDate), 'dd MMMM yyyy', { locale: id }) : "-"}</p>
                   </div>
                   <div>
-                    <span className="text-gray-500 flex items-center gap-1"><CheckCircle className="h-4 w-4"/> Target Selesai</span>
-                    <p className="font-medium mt-1">{project.endDate ? format(new Date(project.endDate), 'dd MMMM yyyy', { locale: id }) : "-"}</p>
+                    <span className="text-slate-500 flex items-center gap-1"><CheckCircle className="h-3.5 w-3.5"/> Target Selesai</span>
+                    <p className="font-semibold text-slate-900 mt-0.5">{project.endDate ? format(new Date(project.endDate), 'dd MMMM yyyy', { locale: id }) : "-"}</p>
                   </div>
                   <div>
-                    <span className="text-gray-500 flex items-center gap-1"><Wallet className="h-4 w-4"/> Anggaran</span>
-                    <p className="font-medium mt-1">{formatCurrency(project.budget)}</p>
+                    <span className="text-slate-500 flex items-center gap-1"><Wallet className="h-3.5 w-3.5"/> Anggaran</span>
+                    <p className="font-semibold tabular-nums text-slate-900 mt-0.5">{formatCurrency(project.budget)}</p>
                   </div>
                 </div>
               </div>
             </CardContent>
           </Card>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <Card>
-              <CardHeader className="pb-2">
-                <div className="flex justify-between items-start">
-                  <CardTitle className="text-lg">Total Penawaran</CardTitle>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <Card className="rounded-xl shadow-2xs">
+              <CardHeader className="pb-1.5">
+                <div className="flex justify-between items-center gap-2">
+                  <CardTitle className="text-xs font-medium text-slate-500">Total Penawaran</CardTitle>
                   <Link href={`/quotations/new?projectId=${project.id}`}>
-                    <Button size="sm" variant="outline" className="h-7 text-xs border-emerald-200 text-emerald-700 hover:bg-emerald-50">
+                    <Button size="sm" variant="outline" className="h-7 px-2 text-xs border-emerald-200 text-emerald-700 hover:bg-emerald-50">
                       <Plus className="h-3 w-3 mr-1" /> Buat
                     </Button>
                   </Link>
                 </div>
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold">{project.quotations?.length || 0} Dokumen</div>
+                <div className="text-xl font-bold tabular-nums">{project.quotations?.length || 0} Dokumen</div>
               </CardContent>
             </Card>
-            <Card>
-              <CardHeader className="pb-2">
-                <div className="flex justify-between items-start">
-                  <CardTitle className="text-lg">Total Invoice</CardTitle>
+            <Card className="rounded-xl shadow-2xs">
+              <CardHeader className="pb-1.5">
+                <div className="flex justify-between items-center gap-2">
+                  <CardTitle className="text-xs font-medium text-slate-500">Total Invoice</CardTitle>
                   <Link href={`/invoices/new?projectId=${project.id}`}>
-                    <Button size="sm" variant="outline" className="h-7 text-xs border-blue-200 text-blue-600 hover:bg-blue-50">
+                    <Button size="sm" variant="outline" className="h-7 px-2 text-xs border-blue-200 text-blue-600 hover:bg-blue-50">
                       <Plus className="h-3 w-3 mr-1" /> Buat
                     </Button>
                   </Link>
                 </div>
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold">{formatCurrency(totalInvoices)}</div>
-                <p className="text-sm text-gray-500 mt-1">{project.invoices?.length || 0} Invoice</p>
+                <div className="text-xl font-bold tabular-nums">{formatCurrency(totalInvoices)}</div>
+                <p className="text-xs text-slate-500 mt-0.5">{project.invoices?.length || 0} Invoice</p>
               </CardContent>
             </Card>
-            <Card>
-              <CardHeader className="pb-2">
-                <CardTitle className="text-lg">Total Dibayar</CardTitle>
+            <Card className="rounded-xl shadow-2xs">
+              <CardHeader className="pb-1.5">
+                <CardTitle className="text-xs font-medium text-slate-500">Total Dibayar</CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold text-green-600">{formatCurrency(totalPaid)}</div>
+                <div className="text-xl font-bold tabular-nums text-emerald-600">{formatCurrency(totalPaid)}</div>
               </CardContent>
             </Card>
           </div>
         </TabsContent>
 
-        <TabsContent value="dokumen" className="mt-6 space-y-6">
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between">
+        <TabsContent value="dokumen" className="mt-4 space-y-4">
+          <Card className="rounded-xl shadow-2xs overflow-hidden">
+            <CardHeader className="flex flex-row items-center justify-between border-b border-slate-100 pb-3">
               <div>
-                <CardTitle>Surat Penawaran (SPH)</CardTitle>
+                <CardTitle className="text-sm font-semibold">Surat Penawaran (SPH)</CardTitle>
                 <CardDescription>Daftar penawaran harga untuk proyek ini.</CardDescription>
               </div>
               <Link href={`/quotations/new?projectId=${project.id}`}>
                 <Button size="sm" className="bg-emerald-600 hover:bg-emerald-700">
-                  <Plus className="h-4 w-4 mr-2" /> Buat Penawaran
+                  <Plus className="h-3.5 w-3.5 mr-1.5" /> Buat Penawaran
                 </Button>
               </Link>
             </CardHeader>
-            <CardContent>
+            <CardContent className="p-0">
               {project.quotations && project.quotations.length > 0 ? (
-                <div className="overflow-x-auto">
-                  <table className="w-full text-sm text-left">
-                    <thead className="border-b bg-slate-50 text-xs uppercase text-slate-500">
+                <div tabIndex={0} role="region" aria-label="Surat Penawaran Proyek" className="overflow-x-auto overscroll-x-contain">
+                  <table className="w-full text-[13px] text-left">
+                    <thead className="border-b bg-slate-50 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
                       <tr>
-                        <th className="px-4 py-3">Nomor</th>
-                        <th className="px-4 py-3">Tanggal</th>
-                        <th className="px-4 py-3 text-right">Total</th>
-                        <th className="px-4 py-3">Status</th>
-                        <th className="px-4 py-3 text-right">Aksi</th>
+                        <th className="px-3 py-2.5 whitespace-nowrap">Nomor</th>
+                        <th className="px-3 py-2.5 whitespace-nowrap">Tanggal</th>
+                        <th className="px-3 py-2.5 text-right whitespace-nowrap">Total</th>
+                        <th className="px-3 py-2.5 whitespace-nowrap">Status</th>
+                        <th className="px-3 py-2.5 text-right whitespace-nowrap">Aksi</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y">
+                    <tbody className="divide-y divide-slate-100">
                       {project.quotations.map((q: any) => (
                         <tr key={q.id} className="hover:bg-slate-50">
-                          <td className="px-4 py-3 font-medium">{q.number}</td>
-                          <td className="px-4 py-3 text-slate-600">
+                          <td className="px-3 py-2.5 font-medium whitespace-nowrap tabular-nums">{q.number}</td>
+                          <td className="px-3 py-2.5 text-xs text-slate-600 whitespace-nowrap">
                             {format(new Date(q.createdAt), "dd MMM yyyy", { locale: id })}
                           </td>
-                          <td className="px-4 py-3 text-right font-medium">{formatCurrency(q.total)}</td>
-                          <td className="px-4 py-3">
-                            <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${quotationStatusColors[q.status] || "bg-slate-100 text-slate-700"}`}>
+                          <td className="px-3 py-2.5 text-right font-medium tabular-nums whitespace-nowrap">{formatCurrency(q.total)}</td>
+                          <td className="px-3 py-2.5 whitespace-nowrap">
+                            <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${quotationStatusColors[q.status] || "bg-slate-100 text-slate-700"}`}>
                               {quotationStatusLabels[q.status] || q.status}
                             </span>
                           </td>
-                          <td className="px-4 py-3 text-right">
+                          <td className="px-3 py-2.5 text-right whitespace-nowrap">
                             <Link href={`/quotations/${q.id}`}>
                               <Button size="sm" variant="outline">Detail</Button>
                             </Link>
@@ -400,54 +400,54 @@ export default function ProjectDetailPage() {
                   </table>
                 </div>
               ) : (
-                <p className="text-sm text-gray-500">Belum ada surat penawaran untuk proyek ini.</p>
+                <p className="p-4 text-xs text-slate-500">Belum ada surat penawaran untuk proyek ini.</p>
               )}
             </CardContent>
           </Card>
 
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between">
+          <Card className="rounded-xl shadow-2xs overflow-hidden">
+            <CardHeader className="flex flex-row items-center justify-between border-b border-slate-100 pb-3">
               <div>
-                <CardTitle>Invoice</CardTitle>
+                <CardTitle className="text-sm font-semibold">Invoice</CardTitle>
                 <CardDescription>Daftar tagihan dan status pembayaran proyek ini.</CardDescription>
               </div>
               <Link href={`/invoices/new?projectId=${project.id}`}>
                 <Button size="sm" className="bg-blue-600 hover:bg-blue-700">
-                  <Plus className="h-4 w-4 mr-2" /> Buat Invoice
+                  <Plus className="h-3.5 w-3.5 mr-1.5" /> Buat Invoice
                 </Button>
               </Link>
             </CardHeader>
-            <CardContent>
+            <CardContent className="p-0">
               {project.invoices && project.invoices.length > 0 ? (
-                <div className="overflow-x-auto">
-                  <table className="w-full text-sm text-left">
-                    <thead className="border-b bg-slate-50 text-xs uppercase text-slate-500">
+                <div tabIndex={0} role="region" aria-label="Invoice Proyek" className="overflow-x-auto overscroll-x-contain">
+                  <table className="w-full text-[13px] text-left">
+                    <thead className="border-b bg-slate-50 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
                       <tr>
-                        <th className="px-4 py-3">Nomor</th>
-                        <th className="px-4 py-3">Jatuh Tempo</th>
-                        <th className="px-4 py-3 text-right">Total</th>
-                        <th className="px-4 py-3 text-right">Dibayar</th>
-                        <th className="px-4 py-3 text-right">Sisa</th>
-                        <th className="px-4 py-3">Status</th>
-                        <th className="px-4 py-3 text-right">Aksi</th>
+                        <th className="px-3 py-2.5 whitespace-nowrap">Nomor</th>
+                        <th className="px-3 py-2.5 whitespace-nowrap">Jatuh Tempo</th>
+                        <th className="px-3 py-2.5 text-right whitespace-nowrap">Total</th>
+                        <th className="px-3 py-2.5 text-right whitespace-nowrap">Dibayar</th>
+                        <th className="px-3 py-2.5 text-right whitespace-nowrap">Sisa</th>
+                        <th className="px-3 py-2.5 whitespace-nowrap">Status</th>
+                        <th className="px-3 py-2.5 text-right whitespace-nowrap">Aksi</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y">
+                    <tbody className="divide-y divide-slate-100">
                       {project.invoices.map((inv: any) => (
                         <tr key={inv.id} className="hover:bg-slate-50">
-                          <td className="px-4 py-3 font-medium">{inv.number}</td>
-                          <td className="px-4 py-3 text-slate-600">
+                          <td className="px-3 py-2.5 font-medium whitespace-nowrap tabular-nums">{inv.number}</td>
+                          <td className="px-3 py-2.5 text-xs text-slate-600 whitespace-nowrap">
                             {inv.dueDate ? format(new Date(inv.dueDate), "dd MMM yyyy", { locale: id }) : "-"}
                           </td>
-                          <td className="px-4 py-3 text-right font-medium">{formatCurrency(inv.total)}</td>
-                          <td className="px-4 py-3 text-right text-emerald-600">{formatCurrency(inv.paidAmount || 0)}</td>
-                          <td className="px-4 py-3 text-right text-rose-600">{formatCurrency(Math.max(0, Number(inv.total || 0) - Number(inv.paidAmount || 0)))}</td>
-                          <td className="px-4 py-3">
-                            <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${invoiceStatusColors[inv.status] || "bg-slate-100 text-slate-700"}`}>
+                          <td className="px-3 py-2.5 text-right font-medium tabular-nums whitespace-nowrap">{formatCurrency(inv.total)}</td>
+                          <td className="px-3 py-2.5 text-right text-emerald-600 tabular-nums whitespace-nowrap">{formatCurrency(inv.paidAmount || 0)}</td>
+                          <td className="px-3 py-2.5 text-right text-rose-600 tabular-nums whitespace-nowrap">{formatCurrency(Math.max(0, Number(inv.total || 0) - Number(inv.paidAmount || 0)))}</td>
+                          <td className="px-3 py-2.5 whitespace-nowrap">
+                            <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${invoiceStatusColors[inv.status] || "bg-slate-100 text-slate-700"}`}>
                               {invoiceStatusLabels[inv.status] || inv.status}
                             </span>
                           </td>
-                          <td className="px-4 py-3 text-right">
+                          <td className="px-3 py-2.5 text-right whitespace-nowrap">
                             <Link href={`/invoices/${inv.id}`}>
                               <Button size="sm" variant="outline">Detail</Button>
                             </Link>
@@ -458,51 +458,51 @@ export default function ProjectDetailPage() {
                   </table>
                 </div>
               ) : (
-                <p className="text-sm text-gray-500">Belum ada invoice untuk proyek ini.</p>
+                <p className="p-4 text-xs text-slate-500">Belum ada invoice untuk proyek ini.</p>
               )}
             </CardContent>
           </Card>
         </TabsContent>
 
-        <TabsContent value="jadwal" className="mt-6">
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between">
+        <TabsContent value="jadwal" className="mt-4">
+          <Card className="rounded-xl shadow-2xs overflow-hidden">
+            <CardHeader className="flex flex-row items-center justify-between border-b border-slate-100 pb-3">
               <div>
-                <CardTitle>Jadwal Pekerjaan</CardTitle>
+                <CardTitle className="text-sm font-semibold">Jadwal Pekerjaan</CardTitle>
                 <CardDescription>Daftar tugas dan jadwal pengerjaan proyek.</CardDescription>
               </div>
               <Link href={`/schedules/new?projectId=${project.id}`}>
-                <Button size="sm" className="bg-blue-600 hover:bg-blue-700"><Plus className="h-4 w-4 mr-2" /> Tambah Jadwal</Button>
+                <Button size="sm" className="bg-blue-600 hover:bg-blue-700"><Plus className="h-3.5 w-3.5 mr-1.5" /> Tambah Jadwal</Button>
               </Link>
             </CardHeader>
-            <CardContent>
+            <CardContent className="p-0">
               {project.schedules && project.schedules.length > 0 ? (
-                <div className="overflow-x-auto">
-                  <table className="w-full text-sm text-left">
-                    <thead className="border-b bg-slate-50 text-xs uppercase text-slate-500">
+                <div tabIndex={0} role="region" aria-label="Jadwal Proyek" className="overflow-x-auto overscroll-x-contain">
+                  <table className="w-full text-[13px] text-left">
+                    <thead className="border-b bg-slate-50 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
                       <tr>
-                        <th className="px-4 py-3">Nama Tugas</th>
-                        <th className="px-4 py-3">PIC</th>
-                        <th className="px-4 py-3">Mulai</th>
-                        <th className="px-4 py-3">Selesai</th>
-                        <th className="px-4 py-3">Status</th>
+                        <th className="px-3 py-2.5 whitespace-nowrap">Nama Tugas</th>
+                        <th className="px-3 py-2.5 whitespace-nowrap">PIC</th>
+                        <th className="px-3 py-2.5 whitespace-nowrap">Mulai</th>
+                        <th className="px-3 py-2.5 whitespace-nowrap">Selesai</th>
+                        <th className="px-3 py-2.5 whitespace-nowrap">Status</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y">
+                    <tbody className="divide-y divide-slate-100">
                       {project.schedules.map((s: any) => (
                         <tr key={s.id} className="hover:bg-slate-50">
-                          <td className="px-4 py-3">
+                          <td className="px-3 py-2.5">
                             <p className="font-medium text-slate-900">{s.name}</p>
                             {s.notes && <p className="text-xs text-slate-500">{s.notes}</p>}
                           </td>
-                          <td className="px-4 py-3 text-slate-600">{s.assignee?.name || "-"}</td>
-                          <td className="px-4 py-3 text-slate-600">{format(new Date(s.startDate), "dd MMM yyyy", { locale: id })}</td>
-                          <td className="px-4 py-3 text-slate-600">{format(new Date(s.endDate), "dd MMM yyyy", { locale: id })}</td>
-                          <td className="px-4 py-3">
+                          <td className="px-3 py-2.5 text-slate-600 whitespace-nowrap">{s.assignee?.name || "-"}</td>
+                          <td className="px-3 py-2.5 text-xs text-slate-600 whitespace-nowrap">{format(new Date(s.startDate), "dd MMM yyyy", { locale: id })}</td>
+                          <td className="px-3 py-2.5 text-xs text-slate-600 whitespace-nowrap">{format(new Date(s.endDate), "dd MMM yyyy", { locale: id })}</td>
+                          <td className="px-3 py-2.5 whitespace-nowrap">
                             <select
                               value={s.status}
                               onChange={(e) => handleScheduleStatusChange(s.id, e.target.value)}
-                              className={`rounded-full px-2.5 py-1 text-xs font-semibold border-0 outline-none cursor-pointer ${scheduleStatusColors[s.status] || "bg-slate-100 text-slate-700"}`}
+                              className={`rounded-full px-2 py-0.5 text-[11px] font-semibold border-0 outline-none cursor-pointer ${scheduleStatusColors[s.status] || "bg-slate-100 text-slate-700"}`}
                             >
                               <option value="PENDING">Menunggu</option>
                               <option value="IN_PROGRESS">Proses</option>
@@ -515,66 +515,66 @@ export default function ProjectDetailPage() {
                   </table>
                 </div>
               ) : (
-                <p className="text-sm text-gray-500">Belum ada jadwal untuk proyek ini.</p>
+                <p className="p-4 text-xs text-slate-500">Belum ada jadwal untuk proyek ini.</p>
               )}
             </CardContent>
           </Card>
         </TabsContent>
 
-        <TabsContent value="progress" className="mt-6">
-           <Card>
+        <TabsContent value="progress" className="mt-4">
+          <Card className="rounded-xl shadow-2xs">
             <CardHeader className="flex flex-row items-center justify-between">
               <div>
-                <CardTitle>Update Progress</CardTitle>
+                <CardTitle className="text-sm font-semibold">Update Progress</CardTitle>
                 <CardDescription>Timeline pengerjaan proyek.</CardDescription>
               </div>
-              <Button size="sm" className="bg-blue-600" onClick={() => { setProgressForm({ percentage: project.progress || 0, note: "" }); setProgressDialogOpen(true); }}><Plus className="h-4 w-4 mr-2" /> Update Progress</Button>
+              <Button size="sm" className="bg-blue-600 hover:bg-blue-700" onClick={() => { setProgressForm({ percentage: project.progress || 0, note: "" }); setProgressDialogOpen(true); }}><Plus className="h-3.5 w-3.5 mr-1.5" /> Update Progress</Button>
             </CardHeader>
             <CardContent>
-               {project.progressUpdates?.length > 0 ? (
-                <div className="space-y-4">
+              {project.progressUpdates?.length > 0 ? (
+                <div className="space-y-3">
                   {project.progressUpdates.map((update: any) => (
-                    <div key={update.id} className="border-l-2 border-blue-500 pl-4 py-2">
-                      <div className="flex items-center gap-2 text-sm text-gray-500 mb-1">
+                    <div key={update.id} className="border-l-2 border-blue-500 pl-3.5 py-1.5">
+                      <div className="flex items-center gap-2 text-xs text-slate-500 mb-0.5">
                         <Clock className="h-3 w-3" />
                         <span>{format(new Date(update.createdAt), "dd MMM yyyy HH:mm", { locale: id })}</span>
-                        <span className="font-semibold text-blue-600 ml-2">{update.percentage}%</span>
+                        <span className="font-semibold tabular-nums text-blue-600 ml-1">{update.percentage}%</span>
                       </div>
-                      <p className="text-gray-800">{update.note || "Tidak ada catatan."}</p>
+                      <p className="text-[13px] text-slate-800">{update.note || "Tidak ada catatan."}</p>
                     </div>
                   ))}
                 </div>
               ) : (
-                <p className="text-sm text-gray-500">Belum ada pembaruan progress.</p>
+                <p className="text-xs text-slate-500">Belum ada pembaruan progress.</p>
               )}
             </CardContent>
           </Card>
         </TabsContent>
 
-        <TabsContent value="keuangan" className="mt-6 space-y-6">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <Card className="bg-green-50 border-green-200">
-              <CardHeader className="pb-2">
-                <CardTitle className="text-lg text-green-800">Pemasukan (Dibayar)</CardTitle>
+        <TabsContent value="keuangan" className="mt-4 space-y-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <Card className="rounded-xl bg-emerald-50 border-emerald-200 shadow-2xs">
+              <CardHeader className="pb-1.5">
+                <CardTitle className="text-xs font-medium text-emerald-800">Pemasukan (Dibayar)</CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold text-green-700">{formatCurrency(totalPaid)}</div>
+                <div className="text-xl font-bold tabular-nums text-emerald-700">{formatCurrency(totalPaid)}</div>
               </CardContent>
             </Card>
-            <Card className="bg-red-50 border-red-200">
-              <CardHeader className="pb-2">
-                <CardTitle className="text-lg text-red-800">Pengeluaran</CardTitle>
+            <Card className="rounded-xl bg-red-50 border-red-200 shadow-2xs">
+              <CardHeader className="pb-1.5">
+                <CardTitle className="text-xs font-medium text-red-800">Pengeluaran</CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold text-red-700">{formatCurrency(totalExpenses)}</div>
+                <div className="text-xl font-bold tabular-nums text-red-700">{formatCurrency(totalExpenses)}</div>
               </CardContent>
             </Card>
-            <Card className={profit >= 0 ? "bg-blue-50 border-blue-200" : "bg-orange-50 border-orange-200"}>
-              <CardHeader className="pb-2">
-                <CardTitle className={`text-lg ${profit >= 0 ? 'text-blue-800' : 'text-orange-800'}`}>Profit / Margin</CardTitle>
+            <Card className={`rounded-xl shadow-2xs ${profit >= 0 ? "bg-blue-50 border-blue-200" : "bg-orange-50 border-orange-200"}`}>
+              <CardHeader className="pb-1.5">
+                <CardTitle className={`text-xs font-medium ${profit >= 0 ? 'text-blue-800' : 'text-orange-800'}`}>Profit / Margin</CardTitle>
               </CardHeader>
               <CardContent>
-                <div className={`text-2xl font-bold ${profit >= 0 ? 'text-blue-700' : 'text-orange-700'}`}>{formatCurrency(profit)}</div>
+                <div className={`text-xl font-bold tabular-nums ${profit >= 0 ? 'text-blue-700' : 'text-orange-700'}`}>{formatCurrency(profit)}</div>
               </CardContent>
             </Card>
           </div>

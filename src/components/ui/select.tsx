@@ -109,7 +109,7 @@ export function SelectTrigger({ className, children, ...props }: React.ButtonHTM
       type="button"
       aria-expanded={context?.open ?? false}
       className={cn(
-        "flex h-10 w-full items-center justify-between rounded-xl border border-slate-200 bg-white px-3 py-2 text-left text-sm text-slate-900 shadow-sm transition focus:outline-none focus:ring-2 focus:ring-blue-500", 
+        "flex min-h-9 w-full items-center justify-between rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-left text-[13px] text-slate-900 shadow-2xs transition focus:outline-none focus:ring-2 focus:ring-blue-500", 
         className,
       )}
       onClick={() => context?.setOpen(!(context?.open ?? false))}
@@ -160,7 +160,7 @@ export function SelectItem({
       role="option"
       aria-selected={context?.value === resolvedValue}
       tabIndex={0}
-      className={cn("cursor-pointer px-3 py-2.5 text-sm text-slate-700 transition hover:bg-slate-50 hover:text-slate-900", className)}
+      className={cn("cursor-pointer px-3 py-2 text-[13px] text-slate-700 transition hover:bg-slate-50 hover:text-slate-900", className)}
       onClick={() => {
         context?.onValueChange?.(resolvedValue, label)
       }}

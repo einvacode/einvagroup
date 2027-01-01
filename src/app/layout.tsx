@@ -4,7 +4,7 @@ import "./globals.css";
 import { Providers } from "@/components/providers";
 import { prisma } from "@/lib/db";
 
-const inter = Inter({ subsets: ["latin"] });
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
 export async function generateMetadata(): Promise<Metadata> {
   let logo = "";
@@ -32,8 +32,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="id" className="scroll-smooth">
-      <body className={inter.className}>
+    <html lang="id" className={`${inter.variable} scroll-smooth`}>
+      <body className="font-sans antialiased bg-slate-50 text-slate-900">
         <Providers>
           {children}
         </Providers>

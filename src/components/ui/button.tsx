@@ -12,10 +12,10 @@ const buttonVariants = {
 } as const
 
 const buttonSizes = {
-  default: "h-10 px-4 py-2",
-  sm: "h-9 rounded-md px-3",
-  lg: "h-11 rounded-md px-8",
-  icon: "h-10 w-10",
+  default: "min-h-9 px-3.5 py-1.5 text-[13px]",
+  sm: "min-h-8 rounded-md px-2.5 py-1 text-xs",
+  lg: "min-h-10 rounded-md px-5 py-2 text-sm",
+  icon: "h-8 w-8",
 } as const
 
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {

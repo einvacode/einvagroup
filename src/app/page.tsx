@@ -261,19 +261,19 @@ export default async function LandingPage() {
       {/* 1. NAVBAR / HEADER RESMI                                                 */}
       {/* ========================================================================= */}
       <header className="sticky top-0 z-50 border-b border-slate-200/90 bg-white/95 backdrop-blur-md shadow-xs">
-        <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
           {/* Logo & Identitas Perusahaan */}
-          <Link href="/" className="flex items-center gap-3.5 group">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-transparent shadow-none transition group-hover:scale-[1.02]">
+          <Link href="/" className="flex items-center gap-3 group min-w-0">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-transparent shadow-none transition group-hover:scale-[1.02]">
               <CompanyLogo
                 src={companyLogo}
                 name={company.name || 'Sistem'}
                 className="h-full w-full object-contain"
-                fallbackClassName="h-full w-full text-lg rounded-lg"
+                fallbackClassName="h-full w-full text-sm rounded-lg"
               />
             </div>
-            <div>
-              <div className="text-lg font-bold tracking-tight text-slate-900 leading-tight">
+            <div className="min-w-0">
+              <div className="text-base font-bold tracking-tight text-slate-900 leading-tight truncate">
                 {company.name}
               </div>
               <div className="text-[11px] font-medium text-slate-500 tracking-wide line-clamp-1">
@@ -335,28 +335,28 @@ export default async function LandingPage() {
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,_rgba(37,99,235,0.30),transparent_40%),radial-gradient(circle_at_bottom_right,_rgba(79,70,229,0.22),transparent_40%)]" />
           <div className="absolute inset-0 opacity-20 [background-image:linear-gradient(rgba(255,255,255,0.06)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.06)_1px,transparent_1px)] [background-size:36px_36px]" />
 
-          <div className="relative mx-auto grid max-w-7xl gap-12 px-4 py-20 sm:px-6 lg:grid-cols-12 lg:gap-8 lg:px-8 lg:py-28">
+          <div className="relative mx-auto grid max-w-7xl gap-8 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-12 lg:gap-8 lg:px-8 lg:py-20">
             {/* Teks Pengantar Hero */}
             <div className="flex flex-col justify-center lg:col-span-7">
-              <div className="mb-5 inline-flex w-fit items-center gap-2 rounded-full border border-blue-400/30 bg-blue-500/10 px-4 py-1.5 text-xs font-semibold text-blue-200 backdrop-blur-xs">
-                <ShieldCheck className="h-4 w-4 text-emerald-400" />
+              <div className="mb-4 inline-flex w-fit items-center gap-2 rounded-full border border-blue-400/30 bg-blue-500/10 px-3.5 py-1 text-xs font-semibold text-blue-200 backdrop-blur-xs">
+                <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" />
                 <span>Profil Resmi Perusahaan • {company.name}</span>
               </div>
 
-              <h1 className="text-3xl font-black tracking-tight text-white sm:text-5xl lg:text-6xl leading-[1.15]">
+              <h1 className="text-[clamp(1.75rem,2.4vw+1rem,2.75rem)] font-black tracking-tight text-white leading-[1.15] text-balance">
                 Solusi Andal Instalasi Jaringan, CCTV & Infrastruktur IT.
               </h1>
 
-              <p className="mt-6 max-w-xl text-base sm:text-lg leading-relaxed text-slate-300">
+              <p className="mt-4 max-w-xl text-sm sm:text-base leading-relaxed text-slate-300">
                 {company.tagline
                   ? `${company.name} hadir dengan komitmen "${company.tagline}". Kami menghadirkan instalasi berstandar industri untuk perkantoran, kawasan niaga, fasilitas logistik, dan industri.`
                   : `${company.name} adalah mitra penyedia solusi profesional di bidang instalasi jaringan kabel & fiber optic, sistem CCTV terintegrasi, access control, serta pemeliharaan infrastruktur teknologi.`}
               </p>
 
-              <div className="mt-8 flex flex-wrap gap-3.5">
+              <div className="mt-6 flex flex-wrap gap-3">
                 <a
                   href="#portofolio"
-                  className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 text-sm font-bold text-white shadow-lg shadow-blue-600/30 transition hover:bg-blue-500 active:scale-95"
+                  className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 text-[13px] font-bold text-white shadow-lg shadow-blue-600/30 transition hover:bg-blue-500 active:scale-95"
                 >
                   <Briefcase className="h-4 w-4" />
                   <span>Lihat Portofolio Karya</span>
@@ -366,7 +366,7 @@ export default async function LandingPage() {
                     href={waUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex h-12 items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-900/80 px-6 text-sm font-semibold text-slate-200 transition hover:border-slate-500 hover:bg-slate-800 hover:text-white"
+                    className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-900/80 px-5 text-[13px] font-semibold text-slate-200 transition hover:border-slate-500 hover:bg-slate-800 hover:text-white"
                   >
                     <Phone className="h-4 w-4 text-emerald-400" />
                     <span>Konsultasi Proyek</span>
@@ -374,7 +374,7 @@ export default async function LandingPage() {
                 ) : (
                   <a
                     href="#kontak"
-                    className="inline-flex h-12 items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-900/80 px-6 text-sm font-semibold text-slate-200 transition hover:border-slate-500 hover:bg-slate-800 hover:text-white"
+                    className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-900/80 px-5 text-[13px] font-semibold text-slate-200 transition hover:border-slate-500 hover:bg-slate-800 hover:text-white"
                   >
                     <Mail className="h-4 w-4 text-blue-400" />
                     <span>Hubungi Kami</span>
@@ -383,17 +383,17 @@ export default async function LandingPage() {
               </div>
 
               {/* Nilai Tambah Cepat */}
-              <div className="mt-10 grid grid-cols-2 gap-4 border-t border-slate-800/80 pt-8 sm:grid-cols-3">
+              <div className="mt-8 grid grid-cols-2 gap-4 border-t border-slate-800/80 pt-6 sm:grid-cols-3">
                 <div>
-                  <div className="text-2xl font-black text-white">100%</div>
+                  <div className="text-xl font-black text-white">100%</div>
                   <div className="text-xs text-slate-400">Garansi & Dukungan Resmi</div>
                 </div>
                 <div>
-                  <div className="text-2xl font-black text-emerald-400">Multi-Sektor</div>
+                  <div className="text-xl font-black text-emerald-400">Multi-Sektor</div>
                   <div className="text-xs text-slate-400">Kantor, Ritel, & Pergudangan</div>
                 </div>
                 <div className="col-span-2 sm:col-span-1">
-                  <div className="text-2xl font-black text-blue-400">SOP Teruji</div>
+                  <div className="text-xl font-black text-blue-400">SOP Teruji</div>
                   <div className="text-xs text-slate-400">Instalasi Rapi & Presisi</div>
                 </div>
               </div>
@@ -401,7 +401,7 @@ export default async function LandingPage() {
 
             {/* Showcase Visual Card Portofolio */}
             <div className="flex items-center justify-center lg:col-span-5">
-              <div className="relative w-full max-w-md rounded-3xl border border-slate-800 bg-slate-900/90 p-6 shadow-2xl backdrop-blur-xl">
+              <div className="relative w-full max-w-md rounded-2xl border border-slate-800 bg-slate-900/90 p-5 shadow-2xl backdrop-blur-xl">
                 <div className="flex items-center justify-between border-b border-slate-800 pb-4">
                   <div className="flex items-center gap-3">
                     <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600/20 text-blue-400 border border-blue-500/30">
@@ -459,13 +459,13 @@ export default async function LandingPage() {
         {/* ========================================================================= */}
         {/* 3. TENTANG PERUSAHAAN                                                     */}
         {/* ========================================================================= */}
-        <section id="tentang" className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8 border-b border-slate-200">
-          <div className="grid gap-12 lg:grid-cols-12 lg:items-center">
-            <div className="lg:col-span-6 space-y-5">
-              <div className="inline-flex items-center gap-2 rounded-full bg-blue-50 border border-blue-200 px-3.5 py-1 text-xs font-bold text-blue-700 uppercase tracking-wider">
+        <section id="tentang" className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 border-b border-slate-200">
+          <div className="grid gap-10 lg:grid-cols-12 lg:items-center">
+            <div className="lg:col-span-6 space-y-4">
+              <div className="inline-flex items-center gap-2 rounded-full bg-blue-50 border border-blue-200 px-3 py-1 text-xs font-bold text-blue-700 uppercase tracking-wider">
                 Tentang Perusahaan
               </div>
-              <h2 className="text-3xl font-black tracking-tight text-slate-900 sm:text-4xl">
+              <h2 className="text-2xl font-black tracking-tight text-slate-900 sm:text-3xl">
                 Mitra Profesional untuk Kebutuhan Instalasi Teknologi Perusahaan Anda
               </h2>
               {(company as any).aboutText ? (
@@ -571,45 +571,45 @@ export default async function LandingPage() {
         {/* ========================================================================= */}
         {/* 4. LAYANAN & SOLUSI UNGGULAN                                              */}
         {/* ========================================================================= */}
-        <section id="layanan" className="bg-slate-100/60 py-20 border-b border-slate-200">
+        <section id="layanan" className="bg-slate-100/60 py-14 border-b border-slate-200">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="mx-auto max-w-2xl text-center">
-              <div className="inline-flex items-center gap-2 rounded-full bg-blue-100/80 border border-blue-200 px-3.5 py-1 text-xs font-bold text-blue-700 uppercase tracking-wider">
+              <div className="inline-flex items-center gap-2 rounded-full bg-blue-100/80 border border-blue-200 px-3 py-1 text-xs font-bold text-blue-700 uppercase tracking-wider">
                 Layanan & Solusi
               </div>
-              <h2 className="mt-3 text-3xl font-black tracking-tight text-slate-900 sm:text-4xl">
+              <h2 className="mt-3 text-2xl font-black tracking-tight text-slate-900 sm:text-3xl">
                 Cakupan Layanan Profesional Kami
               </h2>
-              <p className="mt-3 text-slate-600 text-base">
+              <p className="mt-2.5 text-slate-600 text-sm sm:text-base">
                 Menyediakan solusi end-to-end dari tahap perencanaan, pengadaan material, pemasangan fisik, hingga uji coba dan perawatan berkala.
               </p>
             </div>
 
-            <div className="mt-14 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
               {displayServices.map((item) => {
                 const IconComponent = item.icon;
                 return (
                   <div
                     key={item.title}
-                    className="group relative flex flex-col justify-between rounded-3xl border border-slate-200/90 bg-white p-7 shadow-xs transition hover:-translate-y-1.5 hover:shadow-xl hover:border-blue-300"
+                    className="group relative flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs transition hover:-translate-y-1 hover:shadow-lg hover:border-blue-300"
                   >
                     <div>
-                      <div className="flex items-center justify-between mb-5">
+                      <div className="flex items-center justify-between mb-4">
                         <div
-                          className={`flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br ${item.color} shadow-2xs group-hover:scale-105 transition-transform`}
+                          className={`flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br ${item.color} shadow-2xs group-hover:scale-105 transition-transform`}
                         >
-                          <IconComponent className="h-7 w-7" />
+                          <IconComponent className="h-5 w-5" />
                         </div>
-                        <span className="rounded-full bg-slate-100 px-3 py-1 text-[11px] font-semibold text-slate-600">
+                        <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-600">
                           {item.badge}
                         </span>
                       </div>
 
-                      <h3 className="text-xl font-bold tracking-tight text-slate-900 group-hover:text-blue-600 transition-colors">
+                      <h3 className="text-base font-bold tracking-tight text-slate-900 group-hover:text-blue-600 transition-colors">
                         {item.title}
                       </h3>
 
-                      <p className="mt-3 text-sm leading-relaxed text-slate-600">
+                      <p className="mt-2 text-[13px] leading-relaxed text-slate-600">
                         {item.description}
                       </p>
                     </div>
@@ -630,16 +630,16 @@ export default async function LandingPage() {
         {/* ========================================================================= */}
         {/* 5. PORTOFOLIO PROYEK PERUSAHAAN                                          */}
         {/* ========================================================================= */}
-        <section id="portofolio" className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8 border-b border-slate-200">
-          <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-12">
+        <section id="portofolio" className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 border-b border-slate-200">
+          <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-8">
             <div>
-              <div className="inline-flex items-center gap-2 rounded-full bg-indigo-50 border border-indigo-200 px-3.5 py-1 text-xs font-bold text-indigo-700 uppercase tracking-wider">
+              <div className="inline-flex items-center gap-2 rounded-full bg-indigo-50 border border-indigo-200 px-3 py-1 text-xs font-bold text-indigo-700 uppercase tracking-wider">
                 Portofolio Pengerjaan
               </div>
-              <h2 className="mt-3 text-3xl font-black tracking-tight text-slate-900 sm:text-4xl">
+              <h2 className="mt-3 text-2xl font-black tracking-tight text-slate-900 sm:text-3xl">
                 Pengalaman & Hasil Karya Kami
               </h2>
-              <p className="mt-2 max-w-2xl text-slate-600 text-sm sm:text-base">
+              <p className="mt-2 max-w-2xl text-slate-600 text-sm">
                 Dokumentasi ragam proyek instalasi teknologi, keamanan, dan jaringan yang telah sukses kami selesaikan dengan kepuasan klien.
               </p>
             </div>
@@ -647,7 +647,7 @@ export default async function LandingPage() {
             <div className="shrink-0">
               <a
                 href="#kontak"
-                className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-5 py-2.5 text-xs font-bold text-white shadow-xs transition hover:bg-slate-800"
+                className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-slate-800"
               >
                 <span>Mulai Proyek Bersama Kami</span>
                 <ArrowRight className="h-3.5 w-3.5" />
@@ -655,15 +655,15 @@ export default async function LandingPage() {
             </div>
           </div>
 
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
             {displayPortfolio.map((item, idx) => (
               <div
                 key={item.title}
-                className="flex flex-col justify-between rounded-3xl border border-slate-200 bg-white p-6 shadow-xs transition hover:shadow-lg hover:border-slate-300"
+                className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-xs transition hover:shadow-lg hover:border-slate-300"
               >
                 <div>
-                  <div className="flex items-center justify-between gap-2 mb-4">
-                    <span className="rounded-lg bg-blue-50 border border-blue-100 px-2.5 py-1 text-xs font-bold text-blue-700">
+                  <div className="flex items-center justify-between gap-2 mb-3">
+                    <span className="rounded-lg bg-blue-50 border border-blue-100 px-2.5 py-0.5 text-[11px] font-bold text-blue-700">
                       {item.tag}
                     </span>
                     <span className="text-[11px] font-semibold text-slate-400">
@@ -671,7 +671,7 @@ export default async function LandingPage() {
                     </span>
                   </div>
 
-                  <h3 className="text-lg font-bold text-slate-900 leading-snug">
+                  <h3 className="text-base font-bold text-slate-900 leading-snug">
                     {item.title}
                   </h3>
 
@@ -707,32 +707,32 @@ export default async function LandingPage() {
         {/* ========================================================================= */}
         {/* 6. MENGAPA MEMILIH KAMI (KEUNGGULAN)                                      */}
         {/* ========================================================================= */}
-        <section id="keunggulan" className="bg-slate-900 py-20 text-white border-b border-slate-800">
+        <section id="keunggulan" className="bg-slate-900 py-14 text-white border-b border-slate-800">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="mx-auto max-w-2xl text-center">
-              <div className="inline-flex items-center gap-2 rounded-full border border-blue-400/30 bg-blue-500/10 px-3.5 py-1 text-xs font-semibold text-blue-200">
+              <div className="inline-flex items-center gap-2 rounded-full border border-blue-400/30 bg-blue-500/10 px-3 py-1 text-xs font-semibold text-blue-200">
                 Nilai & Keunggulan
               </div>
-              <h2 className="mt-3 text-3xl font-black tracking-tight text-white sm:text-4xl">
+              <h2 className="mt-3 text-2xl font-black tracking-tight text-white sm:text-3xl">
                 Mengapa Mempercayakan Proyek Anda Kepada {company.name}?
               </h2>
-              <p className="mt-3 text-slate-300 text-base">
+              <p className="mt-2.5 text-slate-300 text-sm sm:text-base">
                 Kombinasi integritas kerja, kepatuhan standar keselamatan, dan dedikasi penuh terhadap hasil pengerjaan terbaik.
               </p>
             </div>
 
-            <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
               {strengths.map((item) => {
                 const IconComponent = item.icon;
                 return (
                   <div
                     key={item.title}
-                    className="rounded-3xl border border-slate-800 bg-slate-800/50 p-6 shadow-sm backdrop-blur-xs transition hover:border-slate-700 hover:bg-slate-800"
+                    className="rounded-2xl border border-slate-800 bg-slate-800/50 p-5 shadow-sm backdrop-blur-xs transition hover:border-slate-700 hover:bg-slate-800"
                   >
-                    <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-600/20 text-blue-400 border border-blue-500/30 mb-5">
-                      <IconComponent className="h-6 w-6" />
+                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-600/20 text-blue-400 border border-blue-500/30 mb-4">
+                      <IconComponent className="h-5 w-5" />
                     </div>
-                    <h3 className="text-base font-bold text-white mb-2">{item.title}</h3>
+                    <h3 className="text-sm font-bold text-white mb-1.5">{item.title}</h3>
                     <p className="text-xs leading-relaxed text-slate-400">{item.description}</p>
                   </div>
                 );
@@ -744,14 +744,14 @@ export default async function LandingPage() {
         {/* ========================================================================= */}
         {/* 7. DETAIL KONTAK & KANTOR RESMI                                           */}
         {/* ========================================================================= */}
-        <section id="kontak" className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
-          <div className="rounded-3xl bg-gradient-to-br from-blue-900 via-slate-900 to-slate-950 p-8 text-white shadow-2xl sm:p-14 border border-blue-800/40">
-            <div className="grid gap-12 lg:grid-cols-12 lg:items-center">
-              <div className="lg:col-span-7 space-y-5">
-                <div className="inline-flex items-center gap-2 rounded-full border border-blue-400/30 bg-blue-500/10 px-3.5 py-1 text-xs font-semibold text-blue-200">
+        <section id="kontak" className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+          <div className="rounded-2xl bg-gradient-to-br from-blue-900 via-slate-900 to-slate-950 p-6 text-white shadow-2xl sm:p-10 border border-blue-800/40">
+            <div className="grid gap-8 lg:grid-cols-12 lg:items-center">
+              <div className="lg:col-span-7 space-y-4">
+                <div className="inline-flex items-center gap-2 rounded-full border border-blue-400/30 bg-blue-500/10 px-3 py-1 text-xs font-semibold text-blue-200">
                   Hubungi Kami
                 </div>
-                <h2 className="text-3xl sm:text-4xl font-black tracking-tight text-white leading-tight">
+                <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-white leading-tight">
                   Konsultasikan Kebutuhan Proyek Anda Bersama Tim Ahli Kami.
                 </h2>
                 <p className="text-sm sm:text-base leading-relaxed text-slate-300 max-w-xl">
@@ -845,7 +845,7 @@ export default async function LandingPage() {
       {/* 9. FOOTER PERUSAHAAN & TAUTAN PORTAL KARYAWAN                            */}
       {/* ========================================================================= */}
       <footer className="border-t border-slate-800 bg-slate-950 text-slate-400">
-        <div className="mx-auto max-w-7xl px-4 pt-14 pb-8 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-7xl px-4 pt-10 pb-6 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-4">
             {/* Kolom 1: Profil Singkat */}
             <div className="space-y-3.5">

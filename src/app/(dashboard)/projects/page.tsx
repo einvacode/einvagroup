@@ -75,36 +75,34 @@ export default function ProjectsPage() {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="rounded-3xl border border-slate-200 bg-gradient-to-r from-slate-950 via-slate-900 to-blue-950 p-6 text-white shadow-xl shadow-slate-900/10">
-        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-          <div>
-            <p className="text-xs uppercase tracking-[0.22em] text-blue-200">Portfolio</p>
-            <h1 className="mt-2 text-3xl font-bold tracking-tight">Kelola Proyek</h1>
-          </div>
-          <Link href="/projects/new">
-            <Button className="bg-white text-slate-900 hover:bg-slate-100">
-              <Plus className="mr-2 h-4 w-4" /> Tambah Proyek
-            </Button>
-          </Link>
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-5 py-3.5 shadow-2xs">
+        <div>
+          <h1 className="text-lg font-bold tracking-tight text-slate-900">Kelola Proyek</h1>
+          <p className="text-xs text-slate-500">Daftar seluruh proyek pekerjaan, progress, dan statusnya.</p>
         </div>
+        <Link href="/projects/new">
+          <Button size="sm" className="bg-blue-600 text-white hover:bg-blue-700">
+            <Plus className="mr-1.5 h-3.5 w-3.5" /> Tambah Proyek
+          </Button>
+        </Link>
       </div>
 
-      <div className="card-surface rounded-2xl p-4 shadow-sm">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-center">
-          <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+      <div className="rounded-xl border border-slate-200 bg-white p-3 shadow-2xs">
+        <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
+          <div className="relative flex-1 min-w-0">
+            <Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
             <Input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Cari nama proyek, klien, atau tipe..."
-              className="border-slate-200 pl-9"
+              className="pl-8"
             />
           </div>
 
-          <div className="w-full lg:w-48">
+          <div className="w-full sm:w-44">
             <Select value={status} onValueChange={setStatus}>
-              <SelectTrigger className="border-slate-200 bg-white">
+              <SelectTrigger className="bg-white">
                 <SelectValue placeholder="Status" />
               </SelectTrigger>
               <SelectContent>
@@ -118,9 +116,9 @@ export default function ProjectsPage() {
             </Select>
           </div>
 
-          <div className="w-full lg:w-48">
+          <div className="w-full sm:w-40">
             <Select value={type} onValueChange={setType}>
-              <SelectTrigger className="border-slate-200 bg-white">
+              <SelectTrigger className="bg-white">
                 <SelectValue placeholder="Tipe" />
               </SelectTrigger>
               <SelectContent>
@@ -135,88 +133,90 @@ export default function ProjectsPage() {
         </div>
       </div>
 
-      <div className="card-surface overflow-hidden rounded-2xl shadow-sm">
-        <Table>
-          <TableHeader>
-            <TableRow className="bg-slate-50">
-              <TableHead className="px-6 py-4">Nama Proyek</TableHead>
-              <TableHead className="px-6 py-4">Klien</TableHead>
-              <TableHead className="px-6 py-4">Tipe</TableHead>
-              <TableHead className="px-6 py-4">Progress</TableHead>
-              <TableHead className="px-6 py-4">Status</TableHead>
-              <TableHead className="px-6 py-4">Tanggal Mulai</TableHead>
-              <TableHead className="px-6 py-4 text-right">Aksi</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {loading ? (
-              Array.from({ length: 5 }).map((_, i) => (
-                <TableRow key={i}>
-                  <TableCell className="px-6 py-4"><Skeleton className="h-4 w-32" /></TableCell>
-                  <TableCell className="px-6 py-4"><Skeleton className="h-4 w-24" /></TableCell>
-                  <TableCell className="px-6 py-4"><Skeleton className="h-6 w-20 rounded-full" /></TableCell>
-                  <TableCell className="px-6 py-4"><Skeleton className="h-2 w-24" /></TableCell>
-                  <TableCell className="px-6 py-4"><Skeleton className="h-6 w-24 rounded-full" /></TableCell>
-                  <TableCell className="px-6 py-4"><Skeleton className="h-4 w-24" /></TableCell>
-                  <TableCell className="px-6 py-4"><Skeleton className="h-8 w-16 ml-auto" /></TableCell>
-                </TableRow>
-              ))
-            ) : projects.length === 0 ? (
-              <TableRow>
-                <TableCell colSpan={7} className="px-6 py-12 text-center text-slate-500">
-                  Tidak ada proyek ditemukan.
-                </TableCell>
+      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xs">
+        <div tabIndex={0} role="region" aria-label="Daftar Proyek" className="overflow-x-auto overscroll-x-contain">
+          <Table>
+            <TableHeader className="sticky top-0 z-10 bg-slate-50">
+              <TableRow className="hover:bg-slate-50">
+                <TableHead>Nama Proyek</TableHead>
+                <TableHead>Klien</TableHead>
+                <TableHead>Tipe</TableHead>
+                <TableHead>Progress</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead>Tanggal Mulai</TableHead>
+                <TableHead className="text-right">Aksi</TableHead>
               </TableRow>
-            ) : (
-              projects.map((project) => (
-                <TableRow key={project.id} className="hover:bg-slate-50/60">
-                  <TableCell className="px-6 py-4">
-                    <Link href={`/projects/${project.id}`} className="font-semibold text-slate-900 transition-colors hover:text-blue-600">
-                      {project.name}
-                    </Link>
-                  </TableCell>
-                  <TableCell className="px-6 py-4 text-slate-700">{project.client?.name || "-"}</TableCell>
-                  <TableCell className="px-6 py-4">
-                    <Badge className={`${typeColors[(project.type || "").toUpperCase()] || "bg-slate-100 text-slate-700"} border-0`}>
-                      {project.type}
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="px-6 py-4">
-                    <div className="flex items-center gap-2">
-                      <Progress value={project.progress || 0} className="h-2 w-24" />
-                      <span className="text-xs text-slate-500">{project.progress || 0}%</span>
-                    </div>
-                  </TableCell>
-                  <TableCell className="px-6 py-4">
-                    {(() => {
-                      const statusKey = (project.status || "").toUpperCase().replace(/\s+/g, "_");
-                      return (
-                        <Badge className={`${statusColors[statusKey] || "bg-slate-100 text-slate-700"} border-0`}>
-                          {statusLabels[statusKey] || project.status}
-                        </Badge>
-                      );
-                    })()}
-                  </TableCell>
-                  <TableCell className="px-6 py-4 text-slate-700">
-                    {project.startDate ? new Date(project.startDate).toLocaleDateString("id-ID") : "-"}
-                  </TableCell>
-                  <TableCell className="px-6 py-4 text-right">
-                    <div className="flex justify-end gap-2">
-                      <Link href={`/projects/${project.id}`} title="Lihat Detail">
-                        <Button variant="ghost" size="icon" className="h-8 w-8 text-blue-600 hover:bg-blue-50">
-                          <Eye className="h-4 w-4" />
-                        </Button>
-                      </Link>
-                      <Button variant="ghost" size="icon" title="Hapus Proyek" className="h-8 w-8 text-red-600 hover:bg-red-50" onClick={() => handleDelete(project.id)}>
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
-                    </div>
+            </TableHeader>
+            <TableBody>
+              {loading ? (
+                Array.from({ length: 5 }).map((_, i) => (
+                  <TableRow key={i}>
+                    <TableCell><Skeleton className="h-4 w-32" /></TableCell>
+                    <TableCell><Skeleton className="h-4 w-24" /></TableCell>
+                    <TableCell><Skeleton className="h-5 w-16 rounded-full" /></TableCell>
+                    <TableCell><Skeleton className="h-2 w-20" /></TableCell>
+                    <TableCell><Skeleton className="h-5 w-20 rounded-full" /></TableCell>
+                    <TableCell><Skeleton className="h-4 w-20" /></TableCell>
+                    <TableCell><Skeleton className="h-7 w-14 ml-auto" /></TableCell>
+                  </TableRow>
+                ))
+              ) : projects.length === 0 ? (
+                <TableRow>
+                  <TableCell colSpan={7} className="py-10 text-center text-xs text-slate-500">
+                    Tidak ada proyek ditemukan.
                   </TableCell>
                 </TableRow>
-              ))
-            )}
-          </TableBody>
-        </Table>
+              ) : (
+                projects.map((project) => (
+                  <TableRow key={project.id} className="hover:bg-slate-50/70">
+                    <TableCell className="max-w-[240px]">
+                      <Link href={`/projects/${project.id}`} className="block truncate font-semibold text-slate-900 transition-colors hover:text-blue-600" title={project.name}>
+                        {project.name}
+                      </Link>
+                    </TableCell>
+                    <TableCell className="max-w-[180px] truncate text-slate-700" title={project.client?.name || "-"}>{project.client?.name || "-"}</TableCell>
+                    <TableCell className="whitespace-nowrap">
+                      <Badge className={`${typeColors[(project.type || "").toUpperCase()] || "bg-slate-100 text-slate-700"} border-0 text-[11px]`}>
+                        {project.type}
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="whitespace-nowrap">
+                      <div className="flex items-center gap-2">
+                        <Progress value={project.progress || 0} className="h-1.5 w-16" />
+                        <span className="text-xs tabular-nums text-slate-500">{project.progress || 0}%</span>
+                      </div>
+                    </TableCell>
+                    <TableCell className="whitespace-nowrap">
+                      {(() => {
+                        const statusKey = (project.status || "").toUpperCase().replace(/\s+/g, "_");
+                        return (
+                          <Badge className={`${statusColors[statusKey] || "bg-slate-100 text-slate-700"} border-0 text-[11px]`}>
+                            {statusLabels[statusKey] || project.status}
+                          </Badge>
+                        );
+                      })()}
+                    </TableCell>
+                    <TableCell className="whitespace-nowrap text-xs text-slate-600">
+                      {project.startDate ? new Date(project.startDate).toLocaleDateString("id-ID") : "-"}
+                    </TableCell>
+                    <TableCell className="whitespace-nowrap text-right">
+                      <div className="flex justify-end gap-1">
+                        <Link href={`/projects/${project.id}`} title="Lihat Detail">
+                          <Button variant="ghost" size="icon" className="h-7 w-7 text-blue-600 hover:bg-blue-50">
+                            <Eye className="h-3.5 w-3.5" />
+                          </Button>
+                        </Link>
+                        <Button variant="ghost" size="icon" title="Hapus Proyek" className="h-7 w-7 text-red-600 hover:bg-red-50" onClick={() => handleDelete(project.id)}>
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </Button>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))
+              )}
+            </TableBody>
+          </Table>
+        </div>
       </div>
     </div>
   );

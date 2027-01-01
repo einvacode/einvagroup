@@ -68,34 +68,34 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const currentPageName = navigation.find((item) => pathname?.startsWith(item.href))?.name || 'Dashboard';
 
   return (
-    <div className="min-h-screen bg-slate-100 text-slate-900 flex">
+    <div className="min-h-dvh bg-slate-100 text-slate-900 flex">
       {sidebarOpen && (
         <div className="fixed inset-0 z-40 bg-slate-950/40 backdrop-blur-sm lg:hidden" onClick={() => setSidebarOpen(false)} />
       )}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-50 w-72 border-r border-slate-200 bg-slate-950 text-slate-100 shadow-2xl transition-transform duration-200 ease-in-out lg:static lg:flex-shrink-0 flex flex-col ${
+        className={`fixed inset-y-0 left-0 z-50 w-60 border-r border-slate-800 bg-slate-950 text-slate-100 shadow-xl transition-transform duration-200 ease-in-out lg:static lg:flex-shrink-0 flex flex-col ${
           sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
         }`}
       >
-        <div className="flex h-20 items-center justify-between border-b border-slate-800 px-6">
-          <Link href="/dashboard" className="flex items-center gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-transparent shadow-none">
+        <div className="flex h-14 items-center justify-between border-b border-slate-800 px-4">
+          <Link href="/dashboard" className="flex items-center gap-2.5 min-w-0">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-transparent shadow-none">
               <CompanyLogo
                 src={companyProfile?.logo || null}
                 name={companyProfile?.name || 'Sistem'}
                 className="h-full w-full object-contain"
-                fallbackClassName="h-full w-full text-lg leading-none"
+                fallbackClassName="h-full w-full text-xs leading-none"
               />
             </div>
-            <div className="flex flex-col">
-              <span className="text-sm font-bold tracking-wide text-white line-clamp-1">{companyProfile?.name || 'PT EINVA INTI DATA'}</span>
-              <span className="text-[10px] uppercase tracking-[0.2em] text-slate-400">Dasbor Admin</span>
+            <div className="flex flex-col min-w-0">
+              <span className="text-[13px] font-bold tracking-wide text-white truncate">{companyProfile?.name || 'PT EINVA INTI DATA'}</span>
+              <span className="text-[10px] uppercase tracking-[0.16em] text-slate-400">Dasbor Admin</span>
             </div>
           </Link>
         </div>
 
-        <nav className="flex-1 space-y-2 overflow-y-auto px-4 py-5">
+        <nav className="flex-1 space-y-1 overflow-y-auto overscroll-contain px-3 py-3">
           {navigation.map((item) => {
             const Icon = item.icon;
             const isActive = pathname === item.href || pathname?.startsWith(`${item.href}/`);
@@ -105,80 +105,79 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 key={item.name}
                 href={item.href}
                 onClick={() => setSidebarOpen(false)}
-                className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all ${
+                className={`flex items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] font-medium transition-colors ${
                   isActive
-                    ? 'bg-gradient-to-r from-blue-600 to-cyan-500 text-white shadow-lg shadow-blue-500/20'
+                    ? 'bg-gradient-to-r from-blue-600 to-cyan-500 text-white shadow-sm shadow-blue-500/20'
                     : 'text-slate-300 hover:bg-slate-800 hover:text-white'
                 }`}
               >
-                <Icon className="h-4 w-4" />
-                <span>{item.name}</span>
+                <Icon className="h-4 w-4 shrink-0" />
+                <span className="truncate">{item.name}</span>
               </Link>
             );
           })}
         </nav>
 
-        <div className="border-t border-slate-800 p-4">
-          <div className="mb-4 flex items-center gap-3 rounded-xl bg-slate-900/80 p-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-sky-400 to-blue-600 font-semibold text-white">
+        <div className="border-t border-slate-800 p-3">
+          <div className="mb-2.5 flex items-center gap-2.5 rounded-lg bg-slate-900/80 p-2.5">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-sky-400 to-blue-600 text-xs font-semibold text-white">
               {session?.user?.name?.[0]?.toUpperCase() || 'A'}
             </div>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-semibold text-white">{session?.user?.name || 'Admin'}</p>
-              <p className="truncate text-xs text-slate-400">{session?.user?.email || 'admin@einva.id'}</p>
+              <p className="truncate text-xs font-semibold text-white">{session?.user?.name || 'Admin'}</p>
+              <p className="truncate text-[11px] text-slate-400">{session?.user?.email || 'admin@einva.id'}</p>
             </div>
           </div>
 
           <button
             onClick={() => signOut({ callbackUrl: '/' })}
-            className="flex w-full items-center justify-center gap-2 rounded-xl border border-red-500/40 bg-red-500/10 px-3 py-2.5 text-sm font-medium text-red-200 transition-colors hover:bg-red-500/20"
+            className="flex w-full items-center justify-center gap-2 rounded-lg border border-red-500/40 bg-red-500/10 px-3 py-2 text-xs font-medium text-red-200 transition-colors hover:bg-red-500/20"
           >
-            <LogOut className="h-4 w-4" />
+            <LogOut className="h-3.5 w-3.5" />
             Keluar
           </button>
         </div>
       </aside>
 
       <main className="flex min-w-0 flex-1 flex-col overflow-hidden">
-        <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/80 backdrop-blur-xl">
-          <div className="flex h-20 items-center justify-between px-4 sm:px-6 lg:px-8">
-            <div className="flex items-center gap-4">
+        <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/90 backdrop-blur-md">
+          <div className="flex min-h-14 items-center justify-between gap-3 px-4 py-2 sm:px-6">
+            <div className="flex items-center gap-3 min-w-0">
               <button
                 type="button"
                 onClick={() => setSidebarOpen(true)}
-                className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 text-slate-600 transition-colors hover:bg-slate-100 lg:hidden"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 text-slate-600 transition-colors hover:bg-slate-100 lg:hidden"
+                aria-label="Buka menu navigasi"
               >
-                <Menu className="h-5 w-5" />
+                <Menu className="h-4 w-4" />
               </button>
-              <div>
-                <p className="text-xs uppercase tracking-[0.2em] text-slate-400">Workspace</p>
-                <h1 className="text-xl font-bold tracking-tight text-slate-900">{currentPageName}</h1>
-              </div>
+              <h1 className="truncate text-base font-bold tracking-tight text-slate-900">{currentPageName}</h1>
             </div>
 
-            <div className="flex items-center gap-3">
-              <div className="hidden items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-slate-500 sm:flex">
-                <Search className="h-4 w-4" />
+            <div className="flex items-center gap-2.5 shrink-0">
+              <div className="hidden items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-2.5 h-9 text-slate-500 sm:flex">
+                <Search className="h-3.5 w-3.5 shrink-0" />
                 <input
                   type="text"
                   placeholder="Cari..."
-                  className="w-52 border-0 bg-transparent text-sm text-slate-700 outline-none placeholder:text-slate-400"
+                  className="w-48 border-0 bg-transparent text-xs text-slate-700 outline-none placeholder:text-slate-400"
                 />
               </div>
 
               <button
                 type="button"
-                className="relative flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-slate-100"
+                aria-label="Notifikasi"
+                className="relative flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-slate-100"
               >
                 <Bell className="h-4 w-4" />
-                <span className="absolute right-2 top-2 h-2.5 w-2.5 rounded-full bg-rose-500 ring-2 ring-white" />
+                <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-rose-500 ring-2 ring-white" />
               </button>
             </div>
           </div>
         </header>
 
-        <div className="flex-1 overflow-auto p-4 sm:p-6 lg:p-8">
-          <div className="mx-auto max-w-7xl">{children}</div>
+        <div className="flex-1 overflow-auto p-4 sm:p-5 lg:p-6">
+          <div className="mx-auto w-full max-w-[1440px] min-w-0">{children}</div>
         </div>
       </main>
 

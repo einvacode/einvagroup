@@ -92,20 +92,20 @@ function NewScheduleForm() {
   }
 
   return (
-    <div className="p-6 max-w-2xl mx-auto space-y-6">
-      <div className="flex items-center space-x-4">
+    <div className="p-1 sm:p-2 max-w-2xl mx-auto space-y-4">
+      <div className="flex items-center space-x-3">
         <Link href="/schedules">
-          <Button variant="ghost" size="sm" className="p-2">
-            <ArrowLeft className="w-5 h-5 text-gray-500" />
+          <Button variant="ghost" size="icon">
+            <ArrowLeft className="w-4 h-4 text-slate-500" />
           </Button>
         </Link>
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Buat Jadwal Baru</h1>
-          <p className="text-sm text-gray-500">Tambahkan tugas baru ke dalam proyek</p>
+          <h1 className="text-lg font-bold text-slate-900">Buat Jadwal Baru</h1>
+          <p className="text-xs text-slate-500">Tambahkan tugas baru ke dalam proyek</p>
         </div>
       </div>
 
-      <div className="bg-white p-6 rounded-lg border shadow-sm">
+      <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-2xs">
         {error && (
           <div className="bg-red-50 text-red-600 p-3 rounded-md mb-4 text-sm">
             {error}

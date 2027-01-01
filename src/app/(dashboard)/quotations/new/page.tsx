@@ -114,10 +114,10 @@ function QuotationForm() {
   };
 
   return (
-    <div className="p-6 max-w-5xl mx-auto">
-      <h1 className="text-2xl font-bold mb-6">Buat Penawaran Baru</h1>
-      <form onSubmit={handleSubmit} className="space-y-6">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+    <div className="p-1 sm:p-2 max-w-5xl mx-auto">
+      <h1 className="text-lg font-bold text-slate-900 mb-4">Buat Penawaran Baru</h1>
+      <form onSubmit={handleSubmit} className="space-y-4 text-[13px]">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           <div>
             <label className="block text-sm font-medium mb-1">Proyek</label>
             <select

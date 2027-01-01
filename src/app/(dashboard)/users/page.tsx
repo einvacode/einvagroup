@@ -126,54 +126,54 @@ export default function UsersPage() {
   }
 
   return (
-    <div className="space-y-6">
-      <div className="rounded-3xl border border-slate-200 bg-gradient-to-r from-violet-600 via-indigo-600 to-blue-600 p-6 text-white shadow-xl shadow-blue-500/20">
-        <p className="text-xs uppercase tracking-[0.22em] text-blue-100">Access</p>
-        <h1 className="mt-2 text-3xl font-bold tracking-tight">Pengguna</h1>
+    <div className="space-y-4">
+      <div className="rounded-xl border border-slate-200 bg-white px-5 py-3.5 shadow-2xs">
+        <h1 className="text-lg font-bold tracking-tight text-slate-900">Pengguna</h1>
+        <p className="text-xs text-slate-500">Kelola akun login dan hak akses tim internal.</p>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[420px_minmax(0,1fr)]">
-        <div className="card-surface rounded-2xl p-6 shadow-sm">
-          <h2 className="text-xl font-bold text-slate-900">{form.id ? "Edit Pengguna" : "Tambah Pengguna"}</h2>
-          <form onSubmit={handleSubmit} className="mt-5 space-y-4">
-            <label className="block space-y-2">
-              <span className="text-sm font-medium text-slate-700">Nama</span>
+      <div className="grid gap-4 lg:grid-cols-[340px_minmax(0,1fr)]">
+        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-2xs">
+          <h2 className="text-sm font-semibold text-slate-900">{form.id ? "Edit Pengguna" : "Tambah Pengguna"}</h2>
+          <form onSubmit={handleSubmit} className="mt-3.5 space-y-3">
+            <label className="block space-y-1">
+              <span className="text-xs font-medium text-slate-700">Nama</span>
               <input
                 required
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
-                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 outline-none transition focus:border-blue-500"
+                className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-[13px] outline-none transition focus:border-blue-500"
               />
             </label>
 
-            <label className="block space-y-2">
-              <span className="text-sm font-medium text-slate-700">Email</span>
+            <label className="block space-y-1">
+              <span className="text-xs font-medium text-slate-700">Email</span>
               <input
                 required
                 type="email"
                 value={form.email}
                 onChange={(e) => setForm({ ...form, email: e.target.value })}
-                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 outline-none transition focus:border-blue-500"
+                className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-[13px] outline-none transition focus:border-blue-500"
               />
             </label>
 
-            <label className="block space-y-2">
-              <span className="text-sm font-medium text-slate-700">Password {form.id ? "(opsional)" : ""}</span>
+            <label className="block space-y-1">
+              <span className="text-xs font-medium text-slate-700">Password {form.id ? "(opsional)" : ""}</span>
               <input
                 type="password"
                 value={form.password}
                 onChange={(e) => setForm({ ...form, password: e.target.value })}
-                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 outline-none transition focus:border-blue-500"
+                className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-[13px] outline-none transition focus:border-blue-500"
                 placeholder={form.id ? "Kosongkan jika tidak diganti" : "Minimal 6 karakter"}
               />
             </label>
 
-            <label className="block space-y-2">
-              <span className="text-sm font-medium text-slate-700">Role</span>
+            <label className="block space-y-1">
+              <span className="text-xs font-medium text-slate-700">Role</span>
               <select
                 value={form.role}
                 onChange={(e) => setForm({ ...form, role: e.target.value as UserRole })}
-                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 outline-none transition focus:border-blue-500"
+                className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-[13px] outline-none transition focus:border-blue-500"
               >
                 <option value="ADMIN">Admin</option>
                 <option value="MANAGER">Manager</option>
@@ -181,11 +181,11 @@ export default function UsersPage() {
               </select>
             </label>
 
-            <div className="flex gap-3 pt-2">
+            <div className="flex gap-2 pt-1">
               <button
                 type="submit"
                 disabled={saving}
-                className="rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-60"
+                className="rounded-lg bg-blue-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-60"
               >
                 {saving ? "Menyimpan..." : form.id ? "Update User" : "Tambah User"}
               </button>
@@ -194,7 +194,7 @@ export default function UsersPage() {
                 <button
                   type="button"
                   onClick={() => setForm(emptyForm)}
-                  className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                  className="rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
                 >
                   Batal
                 </button>
@@ -203,33 +203,33 @@ export default function UsersPage() {
           </form>
         </div>
 
-        <div className="card-surface rounded-2xl p-6 shadow-sm">
-          <h2 className="text-xl font-bold text-slate-900">Daftar Pengguna</h2>
+        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-2xs min-w-0">
+          <h2 className="text-sm font-semibold text-slate-900">Daftar Pengguna</h2>
 
           {users.length === 0 ? (
-            <p className="mt-4 text-sm text-slate-500">Belum ada pengguna.</p>
+            <p className="mt-3 text-xs text-slate-500">Belum ada pengguna.</p>
           ) : (
-            <div className="mt-5 space-y-3">
+            <div className="mt-3 space-y-2.5">
               {users.map((user) => (
-                <div key={user.id} className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 p-4">
-                  <div>
-                    <p className="font-semibold text-slate-900">{user.name}</p>
-                    <p className="text-sm text-slate-500">{user.email}</p>
-                    <p className="mt-1 text-xs uppercase tracking-[0.18em] text-slate-400">{user.role}</p>
+                <div key={user.id} className="flex items-center justify-between gap-3 rounded-lg border border-slate-200 bg-slate-50/70 p-3.5">
+                  <div className="min-w-0">
+                    <p className="text-[13px] font-semibold text-slate-900 truncate">{user.name}</p>
+                    <p className="text-xs text-slate-500 truncate">{user.email}</p>
+                    <span className="mt-1 inline-block rounded-full bg-slate-200/80 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-slate-600">{user.role}</span>
                   </div>
 
-                  <div className="flex gap-2">
+                  <div className="flex shrink-0 gap-1.5">
                     <button
                       type="button"
                       onClick={() => handleEdit(user)}
-                      className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100"
+                      className="rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100"
                     >
                       Edit
                     </button>
                     <button
                       type="button"
                       onClick={() => handleDelete(user.id)}
-                      className="rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-100"
+                      className="rounded-md border border-red-200 bg-red-50 px-2.5 py-1 text-xs font-medium text-red-600 hover:bg-red-100"
                     >
                       Hapus
                     </button>
