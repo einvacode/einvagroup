@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, Suspense } from "react";
 import Link from "next/link";
-import { Eye, FolderKanban, Plus, Search, Trash2 } from "lucide-react";
+import { useSearchParams } from "next/navigation";
+import { Eye, Plus, Search, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -11,12 +12,18 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
-export default function ProjectsPage() {
+function ProjectsListContent() {
+  const searchParams = useSearchParams();
+  const urlSearch = searchParams.get("search") || "";
   const [projects, setProjects] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [status, setStatus] = useState("Semua");
   const [type, setType] = useState("Semua");
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState(urlSearch);
+
+  useEffect(() => {
+    setSearch(urlSearch);
+  }, [urlSearch]);
 
   const fetchProjects = async () => {
     setLoading(true);
@@ -219,5 +226,13 @@ export default function ProjectsPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function ProjectsPage() {
+  return (
+    <Suspense fallback={<div className="p-4 text-xs text-slate-500">Memuat daftar proyek...</div>}>
+      <ProjectsListContent />
+    </Suspense>
   );
 }

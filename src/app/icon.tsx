@@ -1,12 +1,21 @@
 import { ImageResponse } from 'next/og';
 import { prisma } from '@/lib/db';
-import { join } from 'path';
+import path, { join } from 'path';
 import { existsSync, readFileSync } from 'fs';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 export const size = { width: 32, height: 32 };
 export const contentType = 'image/png';
+
+const ICON_CONTENT_TYPES: Record<string, string> = {
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.webp': 'image/webp',
+  '.gif': 'image/gif',
+  '.svg': 'image/svg+xml',
+};
 
 export default async function Icon() {
   let name = 'E';
@@ -19,26 +28,28 @@ export default async function Icon() {
     }
 
     if (company?.logo) {
-      // Clean up the path (e.g. '/uploads/file.png' -> 'public/uploads/file.png')
-      const relativePath = company.logo.startsWith('/') ? company.logo.substring(1) : company.logo;
-      const filePath = join(process.cwd(), 'public', relativePath);
-      
-      // If the file actually exists on disk, we can try to return it directly.
-      // But since ImageResponse expects React elements, we will just fallback
-      // to the initial if we can't serve it easily here.
-      // Wait, we can't easily return a raw buffer from an `icon.tsx` file using ImageResponse.
-      // Actually, we CAN return a raw Response from `icon.tsx`!
+      const normalized = company.logo.startsWith('/api/uploads/')
+        ? company.logo.slice('/api/uploads/'.length)
+        : company.logo.startsWith('/uploads/')
+        ? company.logo.slice('/uploads/'.length)
+        : company.logo.replace(/^\/+/, '');
+      const safeName = path.basename(normalized);
+      const filePath = company.logo.includes('/uploads/')
+        ? join(process.cwd(), 'public', 'uploads', safeName)
+        : join(process.cwd(), 'public', normalized);
+
       if (existsSync(filePath)) {
         const fileBuffer = readFileSync(filePath);
+        const ext = path.extname(filePath).toLowerCase();
         return new Response(fileBuffer, {
           headers: {
-            'Content-Type': 'image/png',
+            'Content-Type': ICON_CONTENT_TYPES[ext] || 'image/png',
             'Cache-Control': 'public, max-age=3600'
           }
         });
       }
     }
-  } catch (error) {
+  } catch {
     // Ignore DB/FS errors
   }
 

@@ -19,6 +19,7 @@ import {
   RefreshCw,
 } from "lucide-react";
 import { SystemUpdateModal } from "@/components/system-update-modal";
+import { CompanyLogo } from "@/components/company-logo";
 
 // Default Services / Layanan
 const defaultServices = [
@@ -564,14 +565,13 @@ export default function CompanySettingsPage() {
             {/* Upload Logo Perusahaan */}
             <div className="flex flex-col gap-4 rounded-2xl border border-slate-200 bg-gradient-to-r from-slate-50 to-white p-5 md:flex-row md:items-center md:justify-between">
               <div className="flex items-center gap-4">
-                <div className="flex h-24 w-24 items-center justify-center overflow-hidden rounded-3xl border-2 border-dashed border-slate-300 bg-slate-100 shadow-sm ring-1 ring-slate-200">
-                  {profile.logo ? (
-                    <img src={profile.logo} alt="Logo perusahaan" className="h-full w-full object-contain bg-white p-2" />
-                  ) : (
-                    <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-blue-600 via-indigo-600 to-blue-700 text-3xl font-black text-white">
-                      {profile.name?.slice(0, 1).toUpperCase() || "P"}
-                    </div>
-                  )}
+                <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-slate-200 bg-white p-1.5 shadow-2xs">
+                  <CompanyLogo
+                    src={profile.logo || null}
+                    name={profile.name || "Perusahaan"}
+                    className="h-full w-full object-contain"
+                    fallbackClassName="h-full w-full text-lg rounded-xl border-0 shadow-none"
+                  />
                 </div>
                 <div>
                   <p className="text-sm font-bold text-slate-900">Logo Perusahaan</p>

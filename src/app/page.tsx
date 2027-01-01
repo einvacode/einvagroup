@@ -255,6 +255,22 @@ export default async function LandingPage() {
     }
   }
 
+  // Keunggulan Dinamis (dari database atau fallback)
+  let displayStrengths = strengths;
+  if ((company as any).strengthsJson) {
+    try {
+      const parsed = JSON.parse((company as any).strengthsJson);
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        displayStrengths = parsed.map((s: any) => ({
+          ...s,
+          icon: iconMap[s.iconName] || ShieldCheck,
+        }));
+      }
+    } catch (e) {
+      console.error('Gagal parse strengthsJson', e);
+    }
+  }
+
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col justify-between selection:bg-blue-600 selection:text-white">
       {/* ========================================================================= */}
@@ -264,10 +280,11 @@ export default async function LandingPage() {
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
           {/* Logo & Identitas Perusahaan */}
           <Link href="/" className="flex items-center gap-3 group min-w-0">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-transparent shadow-none transition group-hover:scale-[1.02]">
+            <div className="h-10 w-10 shrink-0 overflow-hidden rounded-lg transition group-hover:scale-[1.02]">
               <CompanyLogo
                 src={companyLogo}
                 name={company.name || 'Sistem'}
+                variant="light"
                 className="h-full w-full object-contain"
                 fallbackClassName="h-full w-full text-sm rounded-lg"
               />
@@ -404,8 +421,14 @@ export default async function LandingPage() {
               <div className="relative w-full max-w-md rounded-2xl border border-slate-800 bg-slate-900/90 p-5 shadow-2xl backdrop-blur-xl">
                 <div className="flex items-center justify-between border-b border-slate-800 pb-4">
                   <div className="flex items-center gap-3">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600/20 text-blue-400 border border-blue-500/30">
-                      <Building2 className="h-5 w-5" />
+                    <div className="h-10 w-10 shrink-0 overflow-hidden rounded-xl">
+                      <CompanyLogo
+                        src={companyLogo}
+                        name={company.name || 'Sistem'}
+                        variant="dark"
+                        className="h-full w-full object-contain"
+                        fallbackClassName="h-full w-full text-xs rounded-xl"
+                      />
                     </div>
                     <div>
                       <h3 className="text-sm font-bold text-white">{company.name}</h3>
@@ -705,6 +728,42 @@ export default async function LandingPage() {
         </section>
 
         {/* ========================================================================= */}
+        {/* 5B. ALUR KERJA SAMA (END-TO-END WORKFLOW)                                 */}
+        {/* ========================================================================= */}
+        <section className="bg-slate-100/70 py-14 border-b border-slate-200">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="mx-auto max-w-2xl text-center">
+              <div className="inline-flex items-center gap-2 rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-xs font-bold text-emerald-700 uppercase tracking-wider">
+                Alur Kerja Sama
+              </div>
+              <h2 className="mt-3 text-2xl font-black tracking-tight text-slate-900 sm:text-3xl">
+                Proses Proyek Terstruktur &amp; Transparan
+              </h2>
+              <p className="mt-2 text-sm text-slate-600">
+                Setiap proyek dikelola melalui sistem manajemen terpadu mulai dari survei hingga serah terima dan dukungan garansi.
+              </p>
+            </div>
+
+            <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {[
+                { step: '01', title: 'Konsultasi & Survei', desc: 'Diskusi kebutuhan teknis, peninjauan lokasi, dan pemetaan titik instalasi.' },
+                { step: '02', title: 'Penawaran Resmi (SPH)', desc: 'Rincian spesifikasi perangkat, material, estimasi waktu, dan harga transparan.' },
+                { step: '03', title: 'Eksekusi & Monitoring', desc: 'Instalasi sesuai SOP oleh teknisi berpengalaman dengan laporan progress berkala.' },
+                { step: '04', title: 'Serah Terima & Garansi', desc: 'Uji fungsi menyeluruh, dokumentasi pekerjaan, pelatihan staf, dan layanan SLA.' },
+              ].map((item) => (
+                <div key={item.step} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs">
+                  <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-blue-600 text-xs font-bold text-white">
+                    {item.step}
+                  </span>
+                  <h3 className="mt-3 text-sm font-bold text-slate-900">{item.title}</h3>
+                  <p className="mt-1.5 text-xs leading-relaxed text-slate-600">{item.desc}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* ========================================================================= */}
         {/* 6. MENGAPA MEMILIH KAMI (KEUNGGULAN)                                      */}
         {/* ========================================================================= */}
         <section id="keunggulan" className="bg-slate-900 py-14 text-white border-b border-slate-800">
@@ -722,7 +781,7 @@ export default async function LandingPage() {
             </div>
 
             <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-              {strengths.map((item) => {
+              {displayStrengths.map((item) => {
                 const IconComponent = item.icon;
                 return (
                   <div
@@ -850,10 +909,11 @@ export default async function LandingPage() {
             {/* Kolom 1: Profil Singkat */}
             <div className="space-y-3.5">
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-transparent shadow-none">
+                <div className="h-10 w-10 shrink-0 overflow-hidden rounded-xl">
                   <CompanyLogo
                     src={companyLogo}
                     name={company.name || 'Sistem'}
+                    variant="dark"
                     className="h-full w-full object-contain"
                     fallbackClassName="h-full w-full text-base rounded-xl"
                   />

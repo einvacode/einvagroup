@@ -49,7 +49,7 @@ export async function POST(request: Request) {
     const filepath = join(uploadDir, filename)
     await writeFile(filepath, buffer)
 
-    return NextResponse.json({ url: `/uploads/${filename}` }, { status: 201 })
+    return NextResponse.json({ url: `/api/uploads/${filename}` }, { status: 201 })
   } catch (error) {
     console.error("POST /api/upload error:", error)
     return NextResponse.json({ error: "Internal Server Error" }, { status: 500 })
